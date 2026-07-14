@@ -11,6 +11,7 @@
 
 - [[Features]]
 - [[Metrics]]
+- [[Generated-Documentation]]
 - [[Technical]]
 - [[Language-Support]]
 - [[CI-Portability]]

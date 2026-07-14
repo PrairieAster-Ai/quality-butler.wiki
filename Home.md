@@ -36,6 +36,8 @@ adoption paths.
 
 - [[Features]] — every mode, command, flag, metric, gate, and output of the agent and its skills.
 - [[Metrics]] — what good software metrics are and how the CodeHealth roll-up is computed.
+- [[Generated-Documentation]] — the living docs, dashboards, and onboarding pages the steward
+  generates for your project and keeps current.
 - [[Technical]] — architecture, the autonomy contract, run modes, and the supply-chain model.
 - [[Language-Support]] — what works on TypeScript/React vs. other languages.
 - [[CI-Portability]] — what's GitHub-specific and how to port to another forge (GitLab example).
