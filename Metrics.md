@@ -3,6 +3,11 @@
 > The reference behind the steward's **Monitor** step. If you only read one doc to understand
 > what the CodeHealth score means and why it's built the way it is, read this one.
 
+> **How to read this.** The **five properties of a good metric** below are for anyone deciding what
+> to track — plain language, no code. The **formulas and thresholds** after them are the developer
+> reference; skip them unless you're implementing the checks. (For each metric's business value in
+> a table, see [[Features]].)
+
 Most code metrics fail not because they measure the wrong thing but because of *how* they're
 used: a number lands in a CI log, nobody reads it, and it only surfaces when something is already
 on fire. A metric earns its place only if it changes a decision. This doc lays out the five

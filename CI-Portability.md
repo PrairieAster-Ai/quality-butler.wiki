@@ -5,6 +5,9 @@ the only workflow we test and support. This doc explains what is GitHub-specific
 abstraction boundary is for porting to another forge, and provides a **community-grade GitLab CI
 example**.
 
+> **Audience: developers / DevOps.** This is a porting reference for teams not on GitHub Actions.
+> If you *are* on GitHub (the supported path), you don't need this page — see [[Installation]].
+
 ## What's GitHub-specific
 
 The steward's *logic* — detect the mode, run the review and metric skills on a diff, auto-fix the

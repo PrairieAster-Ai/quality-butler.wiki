@@ -3,6 +3,10 @@
 How the quality-steward is built and how it behaves. For setup, see [Installation](Installation);
 for the business case, see the [README](https://github.com/PrairieAster-Ai/quality-steward/blob/main/README.md).
 
+> **Audience: developers.** This page is the how-it-works internals. If you want the plain-language
+> version of *what* the steward does for your team, read [[Features]]; to set it up and run it, see
+> [[Installation]] and [[Usage]] — those are written for everyone.
+
 ## What it is: an orchestration agent, not a skill
 
 A *skill* is one instruction set that does one thing. The quality-steward is an **agent**: it's
