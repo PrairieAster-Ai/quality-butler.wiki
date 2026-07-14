@@ -34,8 +34,8 @@ the shared `wiki-publish` substrate are bundled in this repo and installed at ru
 | **github** | Wiki + Projects plumbing (auth quirks handled) | where docs are published |
 
 `code-health` is the metrics engine behind the Monitor step. See
-[docs/metrics.md](Metrics) for how the roll-up is computed, and the
-[feature reference](Features) for every mode, flag, gate, and output of each skill.
+[[Metrics]] for how the roll-up is computed, and [[Features]] for what each skill does and every
+metric it measures.
 
 ## The playbook
 
