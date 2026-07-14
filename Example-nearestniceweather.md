@@ -20,7 +20,7 @@ with heavy bot assistance (Dependabot plus the steward itself).
 The most recent reading rolls up to an **A (94/100)**, published to the live
 **Code Health Dashboard**
 the steward maintains on the project wiki. The component breakdown shows exactly the body-and-tail
-story the [methodology](Metrics#why-a-proportion-not-a-mean) is built around:
+story the [methodology](Metrics#why-an-average-would-lie-to-you) is built around:
 
 | Dimension | Weight | Score | What it says |
 |---|--:|--:|---|

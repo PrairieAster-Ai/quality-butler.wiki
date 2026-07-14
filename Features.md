@@ -96,7 +96,7 @@ source.
 
 The six dimensions below are each scored 0–100 against documented anchors, then weighted into the
 final grade (**A ≥ 90 · B 80–89 · C 70–79 · D 60–69 · F < 60**). The design is deliberately honest
-about a subtle point — see [why a proportion, not an average](Metrics#why-a-proportion-not-a-mean).
+about a subtle point — see [why a proportion, not an average](Metrics#why-an-average-would-lie-to-you).
 
 | Dimension | Weight | Fed by |
 |---|--:|---|
