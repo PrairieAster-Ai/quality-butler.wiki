@@ -1,7 +1,11 @@
+**[[Home]]**
+
+*🤖 Driven by copy-paste [Claude Code](https://github.com/PrairieAster-Ai/quality-steward) prompts.*
+
 ### Getting started
 
-- [[Installation]]
-- [[Usage]]
+- [[Installation]] — prompts
+- [[Usage]] — prompts
 
 ### Reference
 

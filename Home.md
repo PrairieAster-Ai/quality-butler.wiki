@@ -4,10 +4,33 @@
 auto-fixes the safe mechanical issues via PR, escalates the non-trivial ones for review, and keeps
 living docs current — on every pull request and weekly.
 
+## 🤖 Driven by prompts
+
+quality-steward *is* a Claude Code agent, so you don't set it up or operate it by hand — you
+**paste prompts into Claude Code** (the CLI or IDE extension) running in your repo, and it does the
+work: installing the workflow, wiring up auth, running the steward, and reading back the results.
+The [[Installation]] and [[Usage]] pages are collections of copy-paste prompts (each block has a
+copy button). Start here — paste this into Claude Code:
+
+```text
+Install the quality-steward agent into this repository as a GitHub Actions workflow.
+Download the template from
+https://raw.githubusercontent.com/PrairieAster-Ai/quality-steward/main/agents/quality-steward.yml
+into .github/workflows/quality-steward.yml, then read the quality-steward wiki
+(https://github.com/PrairieAster-Ai/quality-steward/wiki), inspect THIS repo, and adapt it:
+swap the stack-setup steps for my toolchain, fill PROJECT_CONFIG (metric command, green-gate,
+auto-fixable surface, doc-publish flow), and pin SKILLS_REF to the latest release tag.
+Show me the diff before committing.
+```
+
+Then continue with [[Installation]] for auth + verify, or jump to [[Usage]] for the three
+adoption paths.
+
 ## Getting started
 
-- [[Installation]] — copy the workflow, add the OAuth secret, point the stack steps at your toolchain.
-- [[Usage]] — the three adoption paths: onboard a codebase, wire it into CI/CD, keep it running.
+- [[Installation]] — **copy-paste prompts** to install, authenticate, verify, and turn on the gate.
+- [[Usage]] — **copy-paste prompts** for the three adoption paths: onboard a codebase, wire it into
+  CI/CD, keep it running.
 
 ## Reference
 
