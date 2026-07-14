@@ -1,161 +1,111 @@
 # Usage guide: the three use cases
 
 The steward does one job — keep quality visible and maintained — but you adopt it at three
-different points in a project's life. This guide is the step-by-step for each. All three assume
-you've done the one-time [installation](Installation) (copy the workflow, add the
-`CLAUDE_CODE_OAUTH_TOKEN` secret, point the stack steps at your toolchain). They are not mutually
-exclusive — most teams start with #1, then leave #2 and #3 running permanently.
+different points in a project's life. Each use case below is a **prompt you copy and paste into
+Claude Code** running in your repository; Claude Code drives the steward (and your CI) to do the
+rest. They're not mutually exclusive — most teams start with #1, then leave #2 and #3 running
+permanently.
 
-For what each capability does, see the [feature reference](Features); for what each metric
-means, see [the metrics reference](Metrics).
+All three assume you've done the one-time [Installation](Installation) (the workflow is committed
+and the `CLAUDE_CODE_OAUTH_TOKEN` secret is set). For what each capability does, see
+[Features](Features); for what each metric means, see [Metrics](Metrics).
 
 ---
 
 ## Use case 1 — Onboard an existing codebase: find and pay down technical debt
 
-**Goal:** take a repo that has accumulated debt from "we're not sure how bad it is" to a graded
-baseline, an automatic first cleanup, and living documentation — in days, not a quarter.
+**Goal:** take a repo from "we're not sure how bad it is" to a graded baseline, an automatic first
+cleanup, and living documentation — in days, not a quarter. Paste into Claude Code:
 
-### Steps
+```text
+Run the quality-steward onboarding pass on this repository. Do all of this now:
 
-**1. Instrument the metrics.** Add a `code-health.config.json` at the repo root pointing at your
-source dirs, install the analysis dev-dependencies, and take the first reading to seed the trend:
+1. Instrument code-health: create code-health.config.json pointing at my real source dirs (and
+   docDirs / coverageWorkspaces / tsconfig if applicable), install the analysis dev-deps
+   (typescript, dependency-cruiser, madge), and take a baseline CodeHealth reading.
+2. Review the repo for correctness, security, and documentation gaps.
+3. Auto-fix ONLY safe, behavior-preserving issues (dead code, formatting, lint, doc comments) on a
+   steward/auto-fix-<date> branch and open a PR — never push to my default branch, and keep the
+   non-comment diff empty with my build staying green.
+4. File the non-trivial findings (logic / security) as GitHub issues, each with file:line, why it
+   matters, and a proposed fix.
+5. Generate the API docs and a Code Health Dashboard.
 
-```jsonc
-// code-health.config.json
-{
-  "dirs": ["src"],                 // or ["apps/web/src"] for a monorepo
-  "docDirs": ["src/components", "src/hooks", "src/services", "src/utils"],
-  "coverageWorkspaces": ["."],
-  "tsconfig": "tsconfig.json",
-  "historyDir": "code-health"
-}
+Then report: the baseline CodeHealth grade, the top churn×complexity hotspots (fix these first),
+the auto-fix PR link, and the list of issues.
 ```
 
-```bash
-npm i -D typescript dependency-cruiser madge
-node skills/code-health/scripts/run-all.mjs      # seeds the history TSVs + a baseline grade
-```
+If you'd rather run the baseline in CI instead of locally, use this one:
 
-**2. Take the baseline reading.** Run the steward on-demand for a first full pass:
-
-```bash
-gh workflow run quality-steward.yml -f mode=steward
-```
-
-The first sweep is bounded (it defaults to `HEAD~20` when there's no prior state) so it completes
-within the turn budget. Widen it only if you want a deeper first look.
-
-**3. Read what it produced.** You get four things:
-- a **CodeHealth grade** (your baseline — the number every later reading is compared against);
-- a **hotspot ranking** — the files that are both complex *and* frequently changed, i.e. where a
-  refactor pays back fastest (fix these first, not the scariest-looking file);
-- a **safe auto-fix PR** (`steward/auto-fix-*`) — dead code, formatting, lint, documentation
-  comments, already done and green;
-- **issues** for the non-trivial findings — correctness and security items it won't touch, each
-  with `file:line`, why it matters, and a proposed fix.
-
-**4. Merge the safe PR, triage the issues.** The PR is behavior-preserving by construction (green
-gate + empty non-comment diff), so it's a fast review. Drop the issues into your backlog.
-
-**5. Generate the documentation you never had time to write:**
-
-```bash
-# API reference from your TSDoc + the health dashboard, published to the wiki
-/code-readability generate && /code-readability publish
-/code-readability team scaffold      # Getting-Started + Skill-Inventory onboarding pages
+```text
+Kick off a first quality-steward baseline in CI: make sure code-health is instrumented (config +
+dev-deps committed), then run `gh workflow run quality-steward.yml -f mode=steward`, watch it, and
+summarize the grade, hotspots, the auto-fix PR, and the issues it filed.
 ```
 
 **What you get:** a defensible starting grade, a cleanup already underway, a ranked debt-paydown
-list, and living docs + a dashboard — without a dedicated "quality sprint."
+list, and living docs — without a dedicated "quality sprint."
 
 ---
 
 ## Use case 2 — Wire it into CI/CD: define and maintain a quality standard
 
 **Goal:** make your quality bar continuous and enforced, so new work meets the standard *as it's
-written* and the standard only tightens.
+written* and the bar only tightens. Paste into Claude Code:
 
-### Steps
+```text
+Set up quality-steward as an enforced CI quality standard on this repo:
 
-**1. Keep the `pull_request` trigger** (it's on by default). On every PR the steward runs a
-**differential** correctness + security review of the diff, posts findings as **inline PR
-comments**, and opens a safe auto-fix PR for mechanical issues. Nothing here touches your default
-branch.
+1. Keep the pull_request trigger so every PR gets a differential correctness + security review with
+   inline comments and a safe auto-fix PR.
+2. In .github/workflows/quality-steward.yml, set PROJECT_CONFIG's green-gate to my real
+   lint/type-check/test commands, and set a quality-gate policy that fails the
+   `quality-steward/gate` Check Run if the CodeHealth score drops more than 3 points, a new
+   HIGH-severity security finding appears, or a new circular import is introduced.
+3. Add hard, deterministic CI gate steps that fail the build:
+   `node .claude/skills/code-health/scripts/check-circular-deps.mjs` (0 cycles) and
+   `node .claude/skills/code-health/scripts/check-doc-coverage.mjs` (doc-coverage floor); add a
+   cognitive-complexity lint gate (sonarjs/cognitive-complexity ["error", 15]) and a coverage floor.
+4. Set each threshold just below today's value so it ratchets — quality can only improve.
+5. Add the quality-steward/gate check to my default branch's protection rules.
 
-**2. Define your green-gate** in the workflow's `PROJECT_CONFIG` — the commands that must stay
-green for an auto-fix to be allowed:
-
-```
-green-gate: `npm run lint && npm run type-check && npm test`
-```
-
-**3a. Let the steward publish the gate (the easy path).** Set a **quality-gate policy** in
-`PROJECT_CONFIG` — e.g. *fail if the CodeHealth score drops more than 3, a new HIGH security
-finding appears, or a new circular import is introduced.* The steward evaluates it each PR and
-publishes a `quality-steward/gate` **Check Run**; add that check to branch protection and a PR
-can't merge below the bar. This is the one-line way to turn the steward from advisor into
-enforcer (see [technical.md](Technical#policies-and-the-quality-gate)).
-
-**3b. Add hard CI gates for the deterministic checks (belt and suspenders).** A metric that's
-measured but never enforced is a silent gap. Wire the gate-able checks as CI steps that *fail the
-build*, and set thresholds in `code-health.config.json`:
-
-```bash
-node skills/code-health/scripts/check-circular-deps.mjs     # exit non-zero if any cycle exists
-node skills/code-health/scripts/check-doc-coverage.mjs      # exit non-zero below the doc-coverage floor
+Show me the workflow diff and the branch-protection change before applying, and DON'T switch the
+trigger to pull_request_target (it would expose my token to untrusted fork code).
 ```
 
-Add a cognitive-complexity lint gate (`sonarjs/cognitive-complexity: ["error", 15]`) and a
-coverage floor in your test runner. These are the gates the [metrics reference](Metrics)
-marks as ratchet-able.
-
-**4. Ratchet over time.** Set each threshold just below today's value, then tighten it as the
-steward pays debt down — so quality can only improve, never regress. (On the reference project
-this is exactly what PRs #327/#328 did: "close the enforcement-gate gaps" and "tighten the
-complexity ratchets.")
-
-**5. Require the checks in branch protection** so a PR can't merge below the bar.
-
-> **Fork-PR note:** on a public repo, GitHub withholds secrets from outside-fork PRs, so the
-> steward's review won't run there. Keep the trigger as `pull_request` — never
-> `pull_request_target`, which would expose your token to untrusted fork code.
-
-**What you get:** a quality standard that's enforced on every change, not aspirational — with the
-bar visibly ratcheting upward.
+**What you get:** a quality standard enforced on every change, not aspirational — with the bar
+visibly ratcheting upward. (On a public repo, GitHub withholds secrets from outside-fork PRs, so
+the steward's review won't run there — that's expected and safe.)
 
 ---
 
 ## Use case 3 — Keep it running: long-term monitoring and up-to-date docs
 
-**Goal:** standing maintenance. Catch decay early, keep the trend honest, and keep docs and
-onboarding current as the code evolves — with no recurring human effort.
+**Goal:** standing maintenance — catch decay early, keep the trend honest, and keep docs and
+onboarding current, with no recurring human effort. Paste into Claude Code:
 
-### Steps
+```text
+Set up quality-steward for long-term maintenance on this repo, and explain what will happen:
 
-**1. Keep the weekly `schedule` trigger** (Mondays 07:00 UTC by default). Each sweep reviews the
-commits merged since the last sweep — a real diff for the differential review skills — and:
-- recomputes the CodeHealth score and **compares it to the previous reading**, so a **regression
-  is the headline** (the delta, not the raw number);
-- opens **issues** for new non-trivial findings and a **safe auto-fix PR** for mechanical ones;
-- **refreshes the docs and dashboard**, and re-stamps the onboarding pages (`/code-readability
-  team stamp`) so their facts never drift.
+1. Confirm the weekly schedule trigger is on (Mondays 07:00 UTC) so each sweep reviews the commits
+   merged since the last sweep, recomputes the CodeHealth score, and makes any regression the
+   headline (the delta, not the raw number).
+2. Confirm the doc-publish flow is configured so each sweep refreshes the API docs, the dashboard,
+   and re-stamps the onboarding pages.
+3. Confirm the steward-state branch will hold the durable trend + the last-sweep marker (restored
+   before each run, persisted after) so the trend survives ephemeral runners — and tell me not to
+   delete that branch.
+4. Show me how dismissals work: closing a steward issue as not-planned or labeling it
+   `steward:wontfix` teaches it not to re-raise that finding.
+```
 
-**2. Confirm the durable trend is wired.** The trend and the last-swept commit live on the
-auto-created `steward-state` branch, restored before each run and persisted after — so the trend
-survives ephemeral CI runners without the agent ever pushing to your default branch. No action
-needed; just don't delete that branch.
+Then, to read your standing signal after any weekly (or on-demand) sweep:
 
-**3. Read the weekly report.** Each run ends with a tight summary: detected mode, metric deltas,
-the auto-fix PR link, the issues raised, and docs refreshed. That summary is your standing quality
-signal.
-
-**4. Triage — and it remembers.** Dismiss a finding once and the agent records it in `project`
-memory so the next sweep won't re-raise it. It dedupes against open `steward/*` PRs and matching
-issues, so re-runs never pile up duplicates.
-
-**5. Watch the trend earn its slope.** One reading is a location; the value compounds as the
-weekly readings accumulate into a curve you can point at in a review.
+```text
+Show me the latest quality-steward sweep result: find the most recent run, and summarize the
+CodeHealth delta vs the previous reading, the auto-fix PR (if any), the issues it opened, and what
+docs it refreshed. Then list the open steward findings I should triage.
+```
 
 **What you get:** quality as a background condition instead of a periodic fire drill — regressions
 caught the week they appear, docs that never drift, and onboarding that stays true to the code.
@@ -167,7 +117,9 @@ caught the week they appear, docs that never drift, and onboarding that stays tr
 | Use case | Trigger | What runs |
 |---|---|---|
 | 1 · Onboard | `workflow_dispatch` (`mode=steward`) | one bounded full pass: baseline + cleanup PR + issues + docs |
-| 2 · CI/CD standard | `pull_request` | differential review on the diff → inline comments + safe auto-fix PR |
+| 2 · CI/CD standard | `pull_request` | differential review on the diff → inline comments + safe auto-fix PR + the gate Check Run |
 | 3 · Maintenance | `schedule` (weekly) | sweep since last sweep → trend delta + issues + auto-fix PR + doc refresh |
 
-All three are configured in the single workflow file; enabling one doesn't disable another.
+All three are configured in the single workflow file; enabling one doesn't disable another. If a
+prompt above doesn't do exactly what your project needs, just tell Claude Code what to change — it
+has the workflow and the wiki in front of it.

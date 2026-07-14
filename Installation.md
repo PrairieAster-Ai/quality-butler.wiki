@@ -1,100 +1,139 @@
 # Installing the quality-steward
 
-This is the hands-on setup guide. For what the steward *does* and why, see the
-[README](https://github.com/PrairieAster-Ai/quality-steward/blob/main/README.md); for how it works internally, see [Technical](Technical).
+quality-steward *is* a Claude Code agent — so the fastest way to install and configure it is to let
+Claude Code do it. Each step below is a **prompt you copy and paste into Claude Code** (the CLI or
+the IDE extension) running in your repository. Use the copy button on each block, paste it into
+Claude Code, and let it do the work.
+
+For what the steward *does* and why, see the
+[README](https://github.com/PrairieAster-Ai/quality-steward/blob/main/README.md); for how it works
+internally, see [Technical](Technical).
 
 ## Prerequisites
 
-- A GitHub repository with **GitHub Actions** enabled.
+- A GitHub repository with **GitHub Actions** enabled, and the `gh` CLI authenticated
+  (`gh auth status`).
 - A **Claude subscription** (Max or Pro). CI authenticates with a subscription token, so there's
   **no separate API key and no API billing**.
+- Claude Code installed and open in your repo.
 
-## 1. Copy the workflow into your repo
+## 1. Install and configure the workflow
 
-The workflow is the **only file you commit**. It pulls the agent definition and the bundled
-skills from this repo at runtime, pinned to a reviewed commit — so there's nothing to keep in
-sync.
+The workflow is the **only file you commit** — it pulls the agent definition and the bundled skills
+from the quality-steward repo at runtime, pinned to a reviewed commit. Paste this into Claude Code:
 
-```bash
-mkdir -p .github/workflows
-curl -fsSL https://raw.githubusercontent.com/PrairieAster-Ai/quality-steward/main/agents/quality-steward.yml \
-  -o .github/workflows/quality-steward.yml
+```text
+Install the quality-steward agent into this repository as a GitHub Actions workflow.
+
+1. Download the workflow template from
+   https://raw.githubusercontent.com/PrairieAster-Ai/quality-steward/main/agents/quality-steward.yml
+   and save it to .github/workflows/quality-steward.yml.
+2. Read the quality-steward wiki (https://github.com/PrairieAster-Ai/quality-steward/wiki),
+   especially the Technical and Features pages, plus the workflow's own comments, so you understand
+   PROJECT_CONFIG and the pull-at-runtime model.
+3. Inspect THIS repository and adapt the template to it:
+   - replace the Node/npm "stack setup" steps with my actual toolchain and install command
+     (pnpm/yarn, cargo, go, poetry, …);
+   - fill PROJECT_CONFIG with my metric command, my green-gate (my real lint / type-check / test
+     commands), my auto-fixable surface, and my doc-publish flow;
+   - pin SKILLS_REF to the latest quality-steward release tag (never a moving branch).
+4. Show me the final workflow and the diff, explain any assumptions you made, and only commit
+   after I confirm.
 ```
 
-## 2. Configure it for your project
+## 2. Authenticate CI with your Claude subscription
 
-Open `.github/workflows/quality-steward.yml` and edit:
+The token is minted by an interactive login, so you run that one command; Claude Code handles the
+rest. Paste:
 
-- **`PROJECT_CONFIG`** (under *Build the run instruction*) — your project's knobs (see
-  [Configuration](#configuration) below).
-- The **stack setup steps** — the template assumes Node/npm (`setup-node` + `npm ci`). Swap in
-  your toolchain (pnpm/yarn, cargo, go, poetry…).
-- **`SKILLS_REF`** — pinned to a released commit of this repo by default. Bump it to a newer
-  reviewed commit when you want to take upstream updates. Pin to a **commit SHA**, never a moving
-  branch (see [Supply chain](Technical#supply-chain--security)).
+```text
+Help me authenticate the quality-steward workflow with my Claude subscription (no API key).
 
-## 3. Authenticate CI with your Claude subscription
-
-```bash
-claude setup-token   # prints a one-year OAuth token — copy it
+- Tell me to run `claude setup-token` myself and paste back the one-year OAuth token it prints.
+- Then set that token as the Actions secret named EXACTLY CLAUDE_CODE_OAUTH_TOKEN
+  (use `gh secret set CLAUDE_CODE_OAUTH_TOKEN`).
+- Check that NO `ANTHROPIC_API_KEY` secret exists — it silently overrides the subscription token
+  and bills the API instead — and if one exists, tell me to remove it.
+- Remind me the token expires yearly.
 ```
 
-Add it as an **Actions secret** named exactly **`CLAUDE_CODE_OAUTH_TOKEN`** (repo-level, or
-org-level with this repo in the access list).
-
-> ⚠ **Do not** also add an `ANTHROPIC_API_KEY` secret. It takes precedence and silently overrides
-> the subscription token (billing to the API instead). Regenerate the OAuth token yearly.
-
-## 4. Verify before you rely on it
+## 3. Verify before you rely on it
 
 The workflow ships a **zero-side-effect `verify` mode** — it authenticates and returns without
 touching your repo:
 
-```bash
-gh workflow run quality-steward.yml -f mode=verify
-gh run watch "$(gh run list --workflow=quality-steward.yml --limit 1 --json databaseId -q '.[0].databaseId')" --exit-status
+```text
+Run the quality-steward workflow in verify mode and tell me whether CI auth is correctly wired.
+Run `gh workflow run quality-steward.yml -f mode=verify`, then watch the run to completion. If it
+fails, diagnose which of these it is and how to fix it:
+- "Could not fetch an OIDC token" → the job is missing `id-token: write` (confirm I copied the
+  whole template);
+- an auth error → the CLAUDE_CODE_OAUTH_TOKEN secret is missing, not scoped to this repo, or the
+  token expired;
+- an ANTHROPIC_API_KEY secret is present and overriding the subscription token.
 ```
 
-- ✅ green → token valid, secret scoped to this repo, action wired.
-- ❌ `Could not fetch an OIDC token` → the job is missing `id-token: write` (it's in the template;
-  confirm you copied the whole file).
-- ❌ auth error → secret missing / not granted to this repo / token expired.
+## 4. Do one full run and watch it
 
-Then run one full pass and watch it before trusting the unattended triggers:
-
-```bash
-gh workflow run quality-steward.yml -f mode=steward
+```text
+Trigger a full quality-steward run and walk me through what it does. Run
+`gh workflow run quality-steward.yml -f mode=steward`, watch it to completion, then summarize:
+the CodeHealth grade it computed, any `steward/auto-fix-*` PR it opened (and whether it's safe to
+merge), and the issues it filed for non-trivial findings. Flag anything that errored.
 ```
 
-## 5. (Optional) Run it locally too
+## 5. (Optional) Turn on the quality gate and policies
 
-Drop the agent definition into `.claude/agents/` and invoke it interactively:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/PrairieAster-Ai/quality-steward/main/agents/quality-steward.md \
-  -o .claude/agents/quality-steward.md
+```text
+Configure the quality-steward policies in .github/workflows/quality-steward.yml for me:
+- quality-gate policy: fail the gate when the CodeHealth score drops more than 3 points, a new
+  HIGH-severity security finding appears, or a new circular import is introduced;
+- suggestion policy: minimum severity MEDIUM, at most 10 new issues per run, age out stale
+  steward issues after 90 days;
+- leave the fix policy off for now.
+Then add the `quality-steward/gate` check to my default branch's protection rules so a PR can't
+merge below the bar. Show me the workflow diff before committing.
 ```
 
-Restart Claude Code (the agent registry loads at startup), then run it via `/agents` or
-`claude --agent quality-steward`.
+## 6. (Optional) Run it locally too
 
-## Configuration
+```text
+Set up quality-steward to run locally in Claude Code. Fetch the agent definition from
+https://raw.githubusercontent.com/PrairieAster-Ai/quality-steward/main/agents/quality-steward.md
+into .claude/agents/quality-steward.md, and install the six bundled skills from
+https://github.com/PrairieAster-Ai/quality-steward (the skills/ directory) into .claude/skills/.
+Then tell me to restart Claude Code (the agent registry loads at startup) and how to invoke it via
+/agents or `claude --agent quality-steward`.
+```
 
-Set these in the workflow's `PROJECT_CONFIG` env block. Anything you leave unset is skipped
-gracefully.
+---
+
+## Reference — what Claude Code fills in
+
+The prompts above ask Claude Code to fill the workflow's `PROJECT_CONFIG`. These are the knobs;
+anything left unset is skipped gracefully. Included here so you can review or correct what it wrote.
 
 | Knob | What it is | Example |
 |---|---|---|
-| **Metric command** | produces metrics + a trend file | the `code-health` roll-up: `node skills/code-health/scripts/run-all.mjs` |
+| **Metric command** | produces metrics + a trend file | the `code-health` roll-up: `node .claude/skills/code-health/scripts/run-all.mjs` |
 | **Green-gate** | what must stay green after an auto-fix | `npm run lint && npm run type-check && npm test` |
 | **Auto-fixable surface** | the mechanical, behavior-preserving fixes the steward may auto-apply | lint `--fix`, formatter, `/code-readability annotate` |
 | **Doc-publish flow** | how living docs get refreshed | `/code-readability publish` / your stamp scripts |
+| **Quality-gate policy** | the pass/fail conditions for the Check Run | score delta / new HIGH finding / new circular import |
+| **Suggestion policy** | severity floor + per-run cap + aging | min MEDIUM · max 10/run · 90-day age-out |
 
-## Troubleshooting
+`SKILLS_REF` must be pinned to a **commit SHA or release tag**, never a moving branch — the steward
+runs with write permissions, so this is a supply-chain boundary (see
+[Technical](Technical#supply-chain--security)).
+
+## Troubleshooting (paste any symptom to Claude Code)
+
+If something misbehaves, describe it to Claude Code — e.g. *"my quality-steward run failed with
+`error_max_turns`, diagnose and fix it."* Common cases:
 
 | Symptom | Fix |
 |---|---|
-| `Could not fetch an OIDC token` | The job needs `id-token: write` (workflow-level). It's in the template. |
+| `Could not fetch an OIDC token` | The job needs `id-token: write` (workflow-level). It's in the template — confirm you copied the whole file. |
 | Auth fails despite the secret | Ensure no `ANTHROPIC_API_KEY` secret exists (it wins); confirm the token isn't expired. |
 | Steward run blocks on `npm`/`gh`/`git` | Swap `--permission-mode acceptEdits` for `--dangerously-skip-permissions` in `claude_args` (safe on an ephemeral runner; the agent's guardrails forbid pushing to the default branch). Try `acceptEdits` first. |
 | Run fails with `error_max_turns` | The sweep is doing too much for the turn budget. Raise `--max-turns` and/or shrink the first-sweep window. PR-mode runs are far lighter. |
