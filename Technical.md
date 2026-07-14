@@ -1,6 +1,6 @@
 # Technical documentation
 
-How the quality-steward is built and how it behaves. For setup, see [INSTALL.md](Installation);
+How the quality-steward is built and how it behaves. For setup, see [Installation](Installation);
 for the business case, see the [README](https://github.com/PrairieAster-Ai/quality-steward/blob/main/README.md).
 
 ## What it is: an orchestration agent, not a skill
@@ -187,9 +187,9 @@ skills/
   code-quality/           lint / type-check / coverage / sprint planning (+ CLI)
   github/                 wiki + projects plumbing
   wiki-publish/           shared marker-stamping + wiki push substrate
-docs/
-  metrics.md             what good software metrics are (the methodology)
-  technical.md           this file
-  example-nearest-nice-weather.md   the steward on a real project
-INSTALL.md               setup guide
+scripts/                 agent-level helpers (steward self-metrics)
 ```
+
+All prose documentation (installation, usage, this page, the metrics methodology, the comparison,
+the case study) lives in this **wiki**, not the repo — the repo holds the agent, the skills, and
+the workflow.

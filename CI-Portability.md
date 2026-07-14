@@ -16,7 +16,7 @@ layer where it **reads the trigger** and **emits results**:
 | Trigger → mode | `on: pull_request` / `schedule` / `workflow_dispatch` | `agents/quality-steward.yml` |
 | Which diff to review | PR number + base ref, or the `steward-state` sweep range | the workflow's env + `range` step |
 | Post an inline review comment | `gh pr comment` / `gh pr review` | agent Bash |
-| Open an issue for a risky finding | `gh issue create` (dedup via `gh issue list --search`) | agent Bash |
+| Open an issue for a non-trivial finding | `gh issue create` (dedup via `gh issue list --search`) | agent Bash |
 | Open the auto-fix PR | `gh pr create` on a `steward/auto-fix-*` branch | agent Bash |
 | Auth | `CLAUDE_CODE_OAUTH_TOKEN` secret + OIDC `id-token: write` | the workflow |
 | Durable state | `steward-state` branch pushed with the built-in `GITHUB_TOKEN` | the workflow |
@@ -67,7 +67,7 @@ steward:mr:
     - |
       claude -p "…Run as the quality-steward in PER-PR mode. Review the diff of merge request
       !${CI_MERGE_REQUEST_IID} (origin/${CI_MERGE_REQUEST_TARGET_BRANCH_NAME}...HEAD).
-      Post MR notes for risky findings via the GitLab REST API; open an auto-fix branch + MR ONLY
+      Post MR notes for non-trivial findings via the GitLab REST API; open an auto-fix branch + MR ONLY
       for safe, behavior-preserving mechanical fixes. Never push to the default branch." \
       --agent quality-steward \
       --permission-mode acceptEdits \

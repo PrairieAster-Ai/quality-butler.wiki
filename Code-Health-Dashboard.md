@@ -8,7 +8,7 @@ quality-steward repository.
 > app. So the full **CodeHealth grade** (Maintainability Index, TSDoc doc-coverage, the six-dimension
 > roll-up) **does not apply here** — its producers are TS-first and find zero files in this repo.
 > That's not a bug; it's exactly the boundary documented in
-> [language support](https://github.com/PrairieAster-Ai/quality-steward/blob/main/docs/language-support.md).
+> [Language-Support](Language-Support).
 > Rather than fabricate a grade, this dashboard uses the **language-agnostic size/growth view** —
 > the same fallback lens quality-steward offers any non-TS project.
 
