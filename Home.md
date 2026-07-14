@@ -34,7 +34,8 @@ adoption paths.
 
 ## Reference
 
-- [[Features]] — every mode, command, flag, metric, gate, and output of the agent and its skills.
+- [[Features]] — what the steward does for your team in plain language, with each metric's
+  business value and reference (technical detail alongside).
 - [[Metrics]] — what good software metrics are and how the CodeHealth roll-up is computed.
 - [[Generated-Documentation]] — the living docs, dashboards, and onboarding pages the steward
   generates for your project and keeps current.

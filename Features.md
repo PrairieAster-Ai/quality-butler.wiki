@@ -1,362 +1,245 @@
-# Feature reference
+# What quality-steward does
 
-Every capability of the quality-steward agent and the skills it composes: modes, commands, flags,
-metrics, gates, and outputs. For the *strategy* behind the metrics see [metrics.md](Metrics);
-for architecture and the autonomy contract see [technical.md](Technical); for step-by-step
-adoption see [usage.md](Usage).
+This page explains, in plain terms, everything quality-steward can do for your team — and the
+business reason each capability matters. You operate all of it by **pasting prompts into Claude
+Code** (each grey block below has a copy button); you never need to run commands yourself.
 
-The steward composes **six skills**. `code-review` is built into Claude Code; the other five,
-plus the shared `wiki-publish` substrate, are bundled in this repo.
+> **Who this is for.** The top of each section is written for anyone — a founder, a product or
+> engineering manager, a technical lead. Where a section drops into formulas, thresholds, or
+> script names, that's the **developer reference** and non-technical readers can skip it.
 
-| Skill | Role | Section |
+quality-steward is one agent that runs **six specialist skills**, the way a good engineering
+manager runs a team of experts:
+
+| Skill | What it does for you | In business terms |
 |---|---|---|
-| code-health | metrics engine + CodeHealth roll-up + dashboard | [↓](#code-health) |
-| code-review *(built in)* | correctness / bug review on a diff | [↓](#code-review-built-in) |
-| security-audit | differential SAST · secrets · SCA with LLM verification | [↓](#security-audit) |
-| code-quality | lint · type-check · coverage · sprint planning | [↓](#code-quality) |
-| code-readability | TSDoc standard + generated API docs | [↓](#code-readability) |
-| github | wiki + projects plumbing | [↓](#github) |
-| wiki-publish | shared marker-stamping + wiki push substrate | [↓](#wiki-publish) |
+| **code-health** | Grades how healthy the codebase is and tracks the trend | Your single "is our code getting better or worse?" number |
+| **code-review** *(built into Claude Code)* | Reviews every change for bugs | Catches defects before they reach customers |
+| **security-audit** | Scans changes for security holes | Reduces breach and compliance risk |
+| **code-quality** | Plans and does the cleanup work | Turns "we should fix this" into scheduled, sized work |
+| **code-readability** | Writes and maintains the documentation | New hires ramp faster; knowledge isn't trapped in one head |
+| **github / wiki-publish** | Publishes the dashboards and docs | The numbers and guides are always current and shareable |
 
 ---
 
-## The agent
+## The agent itself
 
-The steward itself is an orchestration agent with one goal — **monitor → suggest → document** —
-and a fixed safety model. Full detail in [technical.md](Technical); the capabilities in brief:
+The steward has one job — **watch the health, fix the safe things, flag the rest, keep the docs
+current** — and a strict safety model so you can leave it running unattended.
 
-- **Three run modes**, detected from context: **per-PR** (differential review → inline PR
-  comments), **weekly sweep** (commits since the last sweep → issues + auto-fix PR + doc refresh),
-  and **on-demand** (`workflow_dispatch`, `mode=steward` or the zero-side-effect `mode=verify`).
-- **The three-tier autonomy contract**: (1) auto-apply provably behavior-preserving changes on a
-  `steward/auto-fix-*` branch + PR (green-gate green *and* empty non-comment diff); (2) with the
-  *fix policy* on, open a **draft** PR for a skill-validated non-trivial fix (never merged); (3)
-  *suggest* everything else. **Never pushes to the default branch.**
-- **Optional quality gate**: with a *quality-gate policy* set, publishes a `quality-steward/gate`
-  **GitHub Check Run** (score delta / new HIGH finding / coverage drop / new circular import) that
-  branch protection can require — the switch from advisor to enforcer.
-- **Suggestion policy**: severity floor + per-run cap + aging, so findings don't flood.
-- **Trust boundary**: treats all diff/PR/issue content as untrusted *data*, never instructions;
-  injection attempts become a `security:prompt-injection` finding. Writes are confined to the
-  `steward/*` branch.
-- **Durable memory** on the auto-created `steward-state` branch (the `last-sweep-sha` marker, the
-  metric trend, and self-metrics), restored before and persisted after each run.
-- **Dismissal loop**: closing a steward issue as not-planned or labeling it `steward:wontfix`
-  records the finding's fingerprint (`rule + file:symbol`) so it's never re-raised.
-- **Self-effectiveness metrics** (`.claude/steward/steward-metrics.mjs`): tracks fixes merged and
-  findings open vs. resolved as its own trend.
-- **Large-repo chunking**: partitions a wide sweep by directory/batch, highest-signal first, and
-  resumes across runs to avoid `error_max_turns`.
-- **Idempotent**: dedupes against open `steward/*` PRs and matching issues.
-- **Configurable knobs** (in `PROJECT_CONFIG`): metric command, green-gate, auto-fixable surface,
-  doc-publish flow, and the quality-gate / suggestion / fix policies.
+**What it does, in business terms:**
+
+- **Runs on its own** — reviews every pull request as it's opened, and does a full sweep every
+  week. No one has to remember to run it.
+- **Fixes the safe things automatically, asks about the rest.** It only ever *auto-applies*
+  changes that can't alter how the software behaves (formatting, comments, tidy-ups), and always
+  through a proposal (a pull request) a human approves — **it never changes your main code
+  directly.** Anything with real judgment attached — a possible bug, a security issue — it raises
+  for a person instead of touching it.
+- **Can act as a gate.** Optionally, it can *block* a change from merging if quality drops below a
+  bar you set (the score falls, a serious security issue appears, etc.) — turning it from an
+  advisor into an enforced standard.
+- **Controls noise.** You can tell it to only raise issues above a certain severity and cap how
+  many it opens per run, so it never floods the team.
+- **Remembers your decisions.** Dismiss a finding once and it won't raise it again.
+- **Reports on itself.** It tracks how much it has fixed and how many findings are still open — its
+  own return-on-investment, as a trend.
+- **Is safe against manipulation.** It treats everything it reads (code, pull-request text) as data
+  to analyze, never as instructions — so a malicious change can't talk it into misbehaving.
+
+**Developer reference:** three run modes (per-PR, weekly sweep, on-demand `workflow_dispatch`); a
+three-tier autonomy contract (auto-fix safe → optional draft-PR for validated fixes → suggest the
+rest); the `quality-steward/gate` Check Run; suggestion/fix policies; durable state on a
+`steward-state` branch; the `steward:wontfix` dismissal loop; and large-repo chunking to stay
+within the turn budget. Full detail in [[Technical]].
 
 ---
 
-## code-health
+## code-health — the health score
 
-The metrics engine. Measures structural health, trends every metric to a TSV, rolls them into one
-weighted **CodeHealth** grade (A–F), and stamps a published dashboard. It measures and aggregates;
-it does not annotate docs, write tests, or run the full security toolchain — it reads those signals
-where they live and rolls them in.
+**What it does for you:** boils the whole codebase down to **one letter grade (A–F) and a 0–100
+score**, tracks it over time, and publishes it as a dashboard. It's the number you can put in front
+of a board or a stakeholder to answer "how healthy is our code, and is it improving?" — and,
+crucially, it's **transparent**: every input is a named, reproducible measurement, not a black box.
 
-### Modes
+**Ask Claude Code:**
 
-| Mode | What it does | Command |
-|---|---|---|
-| **instrument** | First-time setup: write `code-health.config.json`, add devDeps + `npm run` aliases, seed the history TSVs, create/stamp the dashboard page | setup + one `run-all.mjs` run |
-| **read** | Take a fresh reading — all producers, then the roll-up | `node skills/code-health/scripts/run-all.mjs` (`--no-write` to print without appending history) |
-| **refresh** | Regenerate the dashboard by filling the `<!--ch:*-->` markers | `run-all.mjs --stamp <wiki>/Code-Health-Dashboard.md <wiki>/Home.md` |
-
-Each metric also has a standalone producer script (`maintainability-report.mjs`,
-`complexity-report.mjs`, `hotspot-report.mjs`, `coupling-report.mjs`,
-`change-coupling-report.mjs`, `duplication-report.mjs`, `security-report.mjs`,
-`coverage-report.mjs`), plus the roll-up (`codehealth-report.mjs`), the gate checks
-(`check-circular-deps.mjs`, `check-doc-coverage.mjs`), the checklist (`quality-checklist.mjs`),
-and the stamper (`stamp-codehealth.mjs`). `run-all.mjs` runs the producers (failures tolerated,
-falling back to defaults), then the roll-up last, then optionally stamps.
+```text
+Give me the current CodeHealth grade for this repo and what's dragging it down. Run the code-health
+roll-up, then explain the grade in plain English: which of the six dimensions are strong, which are
+weak, and the top three files I'd fix first for the biggest improvement.
+```
 
 ### Every metric it measures
 
-| Metric | Measures | How | Thresholds / bands | Feeds |
-|---|---|---|---|---|
-| **Maintainability Index** | per-file maintainability | TS compiler API: `MI = MAX(0, (171 − 5.2·ln(V) − 0.23·CC − 16.2·ln(SLOC))·100/171)` | 🟢 ≥20 · 🟡 10–19 · 🔴 <10 | Maintainability, Resilience |
-| **Cyclomatic complexity** | independent paths / testability | TS AST, decision points + 1 (trivial `cc=1` fns excluded) | 1–10 simple · 11–15 moderate · 16–20 complex · 20+ refactor; `over15` counted | roll-up display (`cc_mean`, `cc_max`, `fn_over15`) |
-| **Cognitive complexity** | readability / nesting penalty | ESLint `sonarjs/cognitive-complexity` (gate only, not scripted) | ≤ 15 | gate |
-| **Halstead volume** | program size from operator/operand counts | `V = N·log₂(n)` from the TS token stream | — | feeds MI |
-| **Coupling / instability** | fan-out, folder instability | `dependency-cruiser --metrics`: `I = Ce/(Ce+Ca)` | modules with Ce>10 flagged; healthy = I rises foundation→leaves | Structure (fan-out fact) |
-| **Circular imports** | import cycles | `madge` `.circular()` | gate: **0** cycles | Structure (`100 − 25·cycles`) |
-| **Change coupling** | files repeatedly co-edited | `git log` co-change pairs over `window`; degree = co-changes / min(revisions); cross-layer = differing top-level path | `maxFiles 25, minRev 5, minCo 4, minDegree 0.4`; cross-layer is the smell | Structure (`− 5·cross_layer_pairs`) |
-| **Hotspots (churn × complexity)** | complex code changed often | `git log --name-only` revisions × TS-AST cyclomatic; score = revisions × cc | count = top-right quadrant (both above median) | dashboard facts |
-| **Duplication** | copy-paste clones | `jscpd` token-level, `--min-lines dupMinLines` | target **< 2%** (`dupMinLines` default 8) | dashboard fact `dup` |
-| **Doc coverage** | exported decls with adjacent `/** */` | static scan of `docDirs` | anchors 100%→100, 50%→0; `--gate` fails on any gap | **Documentation** (20%) |
-| **Test coverage** | statement + branch coverage | `vitest run --coverage` per workspace | trend only (`code-quality` is authoritative) | trend |
-| **Dependency advisories (SCA)** | npm advisory counts by severity | `npm audit --json` | score `100 − 25·crit − 10·high − 1·mod − 0.25·low` | **Security** (10%) |
-| **`any` count** | explicit `any` annotations | `grep :\s*any\b` in `dirs`, tests/comments excluded | anchors 0→100, 30→0 | Type & size (½) |
-| **Large files (>500 LOC)** | oversized files | line count per file | anchor (over500/files)·100, 0→100, 10→0 | Type & size (½) |
+Each row is one measurement that feeds the grade. **What it means** and **why it matters** are for
+everyone; **how it's measured** is the developer detail; **reference** links the authoritative
+source.
 
-### The CodeHealth roll-up
+| Metric | What it means & why it matters (business value) | How it's measured (developer detail) | Reference |
+|---|---|---|---|
+| **Maintainability Index** | How easy the code is to change. A low score means every change is slow, risky, and expensive — the tax you pay on every new feature. | `MI = MAX(0, (171 − 5.2·ln(V) − 0.23·CC − 16.2·ln(SLOC))·100/171)`; 🟢 ≥20 · 🟡 10–19 · 🔴 <10 | [Microsoft](https://learn.microsoft.com/en-us/visualstudio/code-quality/code-metrics-maintainability-index-range-and-meaning) |
+| **Cyclomatic complexity** | How many different paths run through a piece of code. More paths mean more ways to break, harder testing, and more places bugs hide. | TS AST, decision points + 1; 1–10 simple · 11–15 moderate · 16–20 complex · 20+ refactor | [McCabe / Wikipedia](https://en.wikipedia.org/wiki/Cyclomatic_complexity) |
+| **Cognitive complexity** | How hard the code is for a *person* to follow. High values slow every future change and invite mistakes when someone edits it. | ESLint `sonarjs/cognitive-complexity`; gate at ≤ 15 | [SonarSource](https://www.sonarsource.com/resources/cognitive-complexity/) |
+| **Hotspots (churn × complexity)** | The files that are **both complicated *and* changed constantly** — where bugs and delays concentrate. Fixing these first gives the biggest payoff for the least effort. | `git` revisions × cyclomatic complexity; the count is files above the median on both | [CodeScene](https://codescene.com/product/behavioral-code-analysis) |
+| **Duplication** | Copy-pasted code. Every duplicate is another place a bug fix can be missed, so defects reappear. | `jscpd` token-level clones; target **< 2%** | [Duplicate code](https://en.wikipedia.org/wiki/Duplicate_code) |
+| **Coupling / instability** | How tangled the modules are. Highly-coupled code means a change in one place unexpectedly breaks another — the classic "why did *that* break?" | `dependency-cruiser`: instability `I = Ce/(Ce+Ca)`; healthy = stable foundations, volatile leaves | [Package metrics](https://en.wikipedia.org/wiki/Software_package_metrics) |
+| **Circular imports** | Modules stuck in a dependency loop — brittle, hard to reason about, and they bloat the shipped app. The target is zero. | `madge` cycle detection; gate: **0** | [Circular dependency](https://en.wikipedia.org/wiki/Circular_dependency) |
+| **Change coupling** | Files that always change *together* even though they look unrelated — a hidden dependency that causes surprise breakage. | `git` co-change analysis; **cross-layer** pairs (e.g. web ↔ api) are the real smell | [CodeScene](https://codescene.com/product/behavioral-code-analysis) |
+| **Documentation coverage** | How much of the code is explained. Low coverage means slow onboarding and knowledge trapped in a few people's heads. | share of exported symbols with an adjacent `/** */` doc block | [TSDoc](https://tsdoc.org/) |
+| **Test coverage** | How much of the code the automated tests actually exercise. Low coverage means regressions reach customers. | statement + branch coverage via the test runner | [Code coverage](https://en.wikipedia.org/wiki/Code_coverage) |
+| **Dependency security** | Known security vulnerabilities in the third-party libraries you rely on — direct breach and compliance risk. | advisory counts by severity from the package audit + OSV data | [OSV](https://osv.dev/) |
+| **Type-safety (`any` usage)** | Spots where the language's safety net is switched off — each one is a place bugs slip through undetected. | count of explicit `any` annotations | [TypeScript `any`](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#any) |
+| **Oversized files** | Files too big to hold in your head — a navigation and review bottleneck that slows the whole team. | count of files over 500 lines of code | [Long file / God object](https://en.wikipedia.org/wiki/God_object) |
 
-Six weighted dimensions, each normalized `norm(v, good, bad) = clamp((v−bad)/(good−bad)·100)`,
-then summed; grade bands **A ≥ 90 · B 80–89 · C 70–79 · D 60–69 · F < 60**.
+### How the grade is calculated
 
-| Dimension | Weight | Anchors / formula |
+The six dimensions below are each scored 0–100 against documented anchors, then weighted into the
+final grade (**A ≥ 90 · B 80–89 · C 70–79 · D 60–69 · F < 60**). The design is deliberately honest
+about a subtle point — see [why a proportion, not an average](Metrics#why-a-proportion-not-a-mean).
+
+| Dimension | Weight | Fed by |
 |---|--:|---|
-| Documentation | 20% | doc coverage %: 100%→100, 50%→0 |
-| Maintainability | 25% | health proportion = (green + ½·yellow)/files: 100%→100, 70%→0 |
-| Structure | 20% | `100 − 25·cycles − 5·cross_layer_pairs` |
-| Resilience (worst file) | 10% | lowest single-file MI: 25→100, 5→0 |
-| Type & size safety | 15% | avg of [`any` 0→100/30→0] and [%files>500LOC 0→100/10→0] |
-| Security (deps) | 10% | `100 − 25·critical − 10·high − 1·moderate − 0.25·low` |
+| Documentation | 20% | documentation coverage |
+| Maintainability | 25% | share of files in good shape |
+| Structure | 20% | circular imports + cross-layer coupling |
+| Resilience | 10% | the single worst file |
+| Type & size safety | 15% | `any` usage + oversized files |
+| Security | 10% | dependency advisories |
 
-Maintainability (the healthy *share* — the body of the distribution) and Resilience (the *worst*
-file — the tail) are kept separate because a single mean captures neither. See
-[why a proportion, not a mean](Metrics#why-a-proportion-not-a-mean).
+### Turning metrics into enforced standards
 
-### Gates it can enforce
+A metric that's *measured but never enforced* is a silent gap. These checks can **block a merge**
+when crossed, and can be ratcheted tighter over time so quality only improves:
 
-| Gate | Script / rule | Fails when |
-|---|---|---|
-| Circular imports = 0 | `check-circular-deps.mjs` (madge) | any cycle exists |
-| Doc-coverage floor | `check-doc-coverage.mjs --gate` | any undocumented export |
-| Cognitive complexity ≤ 15 | ESLint `sonarjs/cognitive-complexity` | a function exceeds 15 |
-| Cyclomatic complexity | ESLint `complexity` rule | a function exceeds the cap |
-| Coverage floor | vitest `thresholds` | coverage drops below the floor |
+- circular imports must be zero · documentation coverage floor · cognitive complexity ≤ 15 ·
+  a test-coverage floor that can't drop.
 
-### The quality-coverage checklist
+**Ask Claude Code:** *"Turn my code-health metrics into enforced CI gates: fail the build on any
+new circular import, below an 80% doc-coverage floor, or a function over cognitive-complexity 15;
+set each threshold just below today's value so it ratchets."*
 
-`quality-checklist.mjs` probes the repo — CI workflows, `package.json` scripts, ESLint/vitest
-config, pre-commit hooks, the code-health history, the installed skills, and (with `--wiki`) the
-published pages — and classifies every capability **✅ enabled / ⚠️ partial / ❌ gap / ➖ n/a**
-across groups (build & test gates, security, code-health metrics, enforcement gates,
-documentation, steward automation). Its whole purpose is catching a capability that's *available
-but never turned on* — e.g. a metric measured but never made a CI gate. It writes
-`quality-checklist.json` and stamps the `<!--ql:*-->` markers on a **Quality-Coverage** dashboard.
+### Other capabilities
 
-### Outputs
+- **Trend chart** — a score-over-time sparkline on the dashboard (`ch:trend`).
+- **Quality-Coverage checklist** — probes which quality capabilities are *available but not turned
+  on* (e.g. a metric measured but never gated), so nothing silently slips.
+- **Language-agnostic fallback** — for non-TypeScript repos, a size/complexity backend gives a
+  partial reading (see [[Language-Support]]).
+- **Portfolio rollup** — aggregates the grade across many repositories into one org dashboard.
 
-Per-metric trend TSVs + `codehealth-history.tsv` under `historyDir` (default `code-health/`);
-`codehealth-stamp.json` (dashboard facts); `hotspot-table.md`; `quality-checklist.json`; and the
-**Code-Health-Dashboard** wiki page (hand-authored prose with `<!--ch:*-->` markers filled by the
-stamper). The TSVs are generated artifacts — gitignored on the default branch; the **durable
-trend lives on the `steward-state` branch**.
-
-### Config (`code-health.config.json`)
-
-| Key | Default | Purpose |
-|---|---|---|
-| `dirs` | `["src"]` | source dirs analyzed |
-| `docDirs` | falls back to `dirs` | dirs for doc-coverage |
-| `coverageWorkspaces` | `["."]` | workspaces run through vitest |
-| `tsconfig` | `null` | tsconfig for madge/depcruise accuracy |
-| `historyDir` | `"code-health"` | output dir for TSVs + stamp JSON |
-| `window` | `"365 days ago"` | git-history window for hotspots / change-coupling |
-| `blobBase` | derived from `origin` | GitHub blob base for file links |
-| `changeCoupling` | `{maxFiles:25, minRev:5, minCo:4, minDegree:0.4}` | change-coupling thresholds |
-| `thresholds` | `{miGreen:20, miYellow:10, dupMinLines:8}` | MI bands + jscpd min-lines |
-
-Install (repo devDeps): `typescript`, `dependency-cruiser`, `madge`; `eslint`, `jscpd`, and
-`vitest --coverage` are invoked via the repo toolchain / `npx`.
-
-### Additional producers
-
-| Script | Purpose |
-|---|---|
-| `agnostic-report.mjs` | **Language-agnostic** size/complexity backend via `scc` (LOC, complexity, comment ratio, per-language) for non-TypeScript repos — the partial-CodeHealth fallback (see [language support](Language-Support)). Degrades gracefully if `scc` isn't installed. |
-| `portfolio-report.mjs` | **Multi-repo rollup** — reads each repo's `codehealth-stamp.json` and emits a worst-first table (Repo · Grade · Score · Top hotspot · Doc% · Security) + `portfolio-stamp.json` for an org/portfolio dashboard. |
-| trend sparkline | `codehealth-report.mjs` emits a `trend` fact (a Mermaid `xychart-beta` of score-over-time, Unicode-sparkline fallback) stamped into the new `ch:trend` dashboard marker. |
+**Developer reference:** producer scripts (`maintainability-report.mjs`, `complexity-report.mjs`,
+`hotspot-report.mjs`, …), the roll-up (`codehealth-report.mjs`), gate checks
+(`check-circular-deps.mjs`, `check-doc-coverage.mjs`), config in `code-health.config.json`
+(`dirs`, `docDirs`, `tsconfig`, `window`, `thresholds`, …), and outputs (`*-history.tsv`,
+`codehealth-stamp.json`, the `<!--ch:*-->`-marked dashboard). The durable trend lives on the
+`steward-state` branch. Requires dev-deps `typescript`, `dependency-cruiser`, `madge`.
 
 ---
 
-## code-review *(built in)*
+## code-review *(built into Claude Code)*
 
-Claude Code's built-in `/code-review` — a **differential** review of the current diff for
-correctness bugs plus reuse / simplification / efficiency cleanups, at a selectable effort level
-(low/medium surface fewer, high-confidence findings; high→max broaden coverage). The steward runs
-it on the mode's diff (the PR diff per-PR; the sweep range weekly) and routes confirmed
-correctness findings to suggestions. It ships with Claude Code, so it is not bundled here.
-
----
-
-## security-audit
-
-A differential, high-signal security audit of the branch's pending changes: deterministic
-scanners, then a dual-chain LLM verification, with per-repo false-positive memories and
-OWASP/CWE/ASVS/ATT&CK tagging. Coexists with Anthropic's bundled `/security-review`.
-
-### Modes / flags
-
-| Invocation | Does |
-|---|---|
-| `/security-audit` | audit pending changes vs `origin/HEAD` |
-| `/security-audit <base-ref>` | audit vs a specific base (`main`, `release/v2`, …) |
-| `/security-audit --fix` | also propose sandbox-validated patches for HIGH-confidence findings (≥ 0.9) |
-| `/security-audit --tools-only` | run only the deterministic SAST/SCA pre-pass, skip LLM verification (CI mode; per-tool SARIF) |
-| `/security-audit --deep` | add whole-codebase complexity hotspots, full git-history secret scan, and full (non-diff) SCA |
-| `/security-audit --post-pr <N>` | run the audit and post results as a PR comment on PR #N |
-| `--use-mcp` | route the Semgrep call through the Semgrep MCP server (falls back to subprocess) |
-
-Deterministic CLI subcommands (`skills/security-audit/scripts/security_audit.py`): `scan`, `ci`,
-`comment --pr <N>`, `validate-rule` (3-stage rule filter), `promote-memories` (promote pending FP
-memories with safety filters), `rule-stats` (surface low-signal rules by FP rate).
-
-### Scanners
-
-| Tool | Covers | When |
-|---|---|---|
-| **semgrep** (`--config=p/default`) | multi-language SAST + OWASP/CWE mapping | always |
-| **gitleaks** | secrets in the diff range | always |
-| **osv-scanner** | SCA across dependency manifests | always |
-| **lizard** | complexity hotspots on changed files | always |
-| **trivy** (`trivy config`) | IaC / container misconfig | Dockerfile / `.tf` / k8s / helm touched |
-| **socket** | supply-chain / typosquat | dep manifests change |
-| **bandit** / **pip-audit** | Python SAST / SCA | `.py` / Python deps |
-| **govulncheck** / **gosec** | Go SCA+reachability / Go SAST | `.go` files |
-| **eslint-plugin-security** | JS/TS security lint | JS/TS diff |
-| **trufflehog** (`--only-verified`) | verified secrets across full history | `--deep` only |
-
-(It deliberately **avoids** `safety`, standalone `tfsec`, `kics`, bare `npm audit`, and other
-login-gated or noisy tools.)
-
-### How findings are classified
-
-- **Dual-chain LLM verification** per finding, run in parallel: Chain A (FP-detector) may
-  auto-dismiss only at `fp_confidence ≥ 0.85`; Chain B (TP-explainer) never auto-dismisses and
-  produces the exploit chain + fix. The design biases toward *not* missing real vulnerabilities.
-- **Severity** HIGH / MEDIUM / LOW; **confidence** 0.0–1.0 with a floor at **0.7**, publish gate
-  at **0.8**, `--fix` candidacy at **0.9**.
-- **Tagging** — every finding carries a CWE id, an OWASP Top 10:2025 tag, and a MITRE ATT&CK
-  technique. **ASVS-by-touched-chapter**: the diff is scanned to detect which ASVS 5.0 chapters it
-  touches, and only those requirements load into the prompt (rather than all 286).
-- **Per-repo false-positive memories** (`.claude/security-memories.md`) are loaded from the PR
-  **base** ref (not head — so a malicious PR can't suppress its own finding); new memories are
-  *proposed*, never auto-written.
-- **25 hard exclusions** (never reported regardless of confidence) — DoS/rate-limiting, ReDoS,
-  path-only SSRF, XSS in auto-escaping frameworks, client-side authz, test/doc files, etc.;
-  per-repo overrides via `.claude/security-config.yaml`.
-
-### Outputs
-
-A single markdown report (scope · pre-pass counts · auto-dismissed counts · per-finding
-Severity/Confidence/CWE·OWASP·ATT&CK, Source→Sink, exploit scenario, fix sketch, detecting tool).
-`--post-pr` prepends a `<!-- security-audit:sha=<full> -->` dedup marker and runs in a throwaway
-`git worktree` at the PR HEAD. `--tools-only` writes per-tool SARIF for CI upload.
+**What it does for you:** reads every proposed change and flags likely **bugs** and needless
+complexity before they merge — a tireless second reviewer on every pull request. It ships with
+Claude Code, so there's nothing to install. The steward runs it automatically on each PR and each
+weekly sweep, and turns confirmed problems into comments for the author.
 
 ---
 
-## code-quality
+## security-audit — the security scanner
 
-The hands-on "plan and do the cleanup" side — lint/type-check/coverage runs plus improvement
-sprint planning. It does **not** compute the CodeHealth score (that's `code-health`); it consumes
-the same signals to plan and execute the work.
+**What it does for you:** inspects each change for **security vulnerabilities** — injection flaws,
+leaked secrets, vulnerable dependencies, misconfigurations — using industry scanners, then has an
+AI double-check each finding to cut false alarms. It reduces breach and compliance risk, and it's
+tuned to be **high-signal**: better to miss a theoretical issue than to bury the team in noise.
 
-### Modes
+**Ask Claude Code:**
 
-| Command | Does |
-|---|---|
-| `/code-quality assess` | full assessment (Phase 1 checks) → baseline report |
-| `/code-quality metrics` | current metrics vs targets |
-| `/code-quality hotspots` | highest-priority areas via the Impact/Effort matrix |
-| `/code-quality sprint` | plan a focused improvement sprint |
+```text
+Run a security audit on the pending changes in this branch. Report only findings you're confident
+are real, each with the severity, the exploit scenario in plain terms, and a suggested fix — and
+skip anything on the standard exclusion list.
+```
 
-Workflow: Assessment → Hotspot identification (P0–P4 Impact/Effort) → Sprint planning (Quick-Win
-4–8h / Standard 16–24h / Deep-Dive 40h+; the 5-sprint model Critical Blockers → Quick Wins →
-Architecture → Testing → Polish) → Validation.
-
-### Checks & targets
-
-| Check | Command | Target |
-|---|---|---|
-| Lint | `npm run lint` | 0 errors / 0 warnings |
-| Type safety | `npm run type-check` | 0 TS errors |
-| Test coverage | `npx vitest run --coverage` | 80%+ lines |
-| Duplication | `npx jscpd src` | < 2% |
-| `any` count | grep `: any` | < 50 |
-| Large files | line counts | none > 500 LOC (non-data) |
-| Complexity | `eslint --rule 'complexity: [warn, 15]'` | no function > 15 |
-
-Deterministic CLI (`skills/code-quality/scripts/code_quality.py`, `assess`): threshold flags
-(`--min-coverage-percent`, `--max-any-count`, `--max-duplication-percent`, `--large-file-threshold`,
-…) and `--fail-on-thresholds` to exit non-zero on any FAIL; emits `summary.json` + `summary.md`
-and top-5 hotspots.
+**Developer reference:** invocations `/security-audit [base-ref]`, `--fix` (sandbox-validated
+patches for ≥0.9-confidence findings), `--tools-only` (CI pre-pass, per-tool SARIF), `--deep`
+(whole-history secrets + full SCA), `--post-pr <N>`, `--use-mcp`. Scanners: semgrep, gitleaks,
+osv-scanner, lizard (always); trivy, socket, bandit, pip-audit, govulncheck, gosec,
+eslint-plugin-security, trufflehog (conditional). Classification: dual-chain LLM verification
+(FP-detector + TP-explainer), severity HIGH/MED/LOW, confidence floors 0.7/0.8/0.9, CWE + OWASP
+Top 10:2025 + MITRE ATT&CK + ASVS-by-touched-chapter tagging, per-repo false-positive memories
+loaded from the PR base ref, and 25 hard exclusions. Deterministic CLI:
+`skills/security-audit/scripts/security_audit.py` (`scan`/`ci`/`comment`/`validate-rule`/
+`promote-memories`/`rule-stats`).
 
 ---
 
-## code-readability
+## code-quality — plan and do the cleanup
 
-Enforces a TSDoc-native comment standard that serves four readers at once — human, IDE, doc
-generator, AI — then turns those comments into cross-linked GitHub-Wiki documentation.
+**What it does for you:** the hands-on side. Where code-health *scores* the debt, code-quality
+*plans and executes the paydown* — it runs the checks (lint, type-check, tests, duplication),
+finds the highest-impact/lowest-effort fixes, and turns them into a **sized, prioritized cleanup
+plan** (sprints) so "we should really fix this" becomes scheduled work with an estimate.
 
-### Modes (default scope = branch-changed files; pass a dir or `all`)
+**Ask Claude Code:**
 
-| Mode | Does | Edits code? |
-|---|---|---|
-| `assess [path]` *(default)* | doc-coverage + readability scorecard; ranks the worst files | no |
-| `annotate <path>` | adds/upgrades TSDoc + structure — the **only** editing mode; comments-only invariant (green gate + empty non-comment diff) | yes (comments only) |
-| `generate [scope]` | extract → Markdown into `/tmp/cr-docs/` for review | no |
-| `publish [scope]` | runs `generate`, then SSH-pushes pages to the wiki | no (wiki) |
-| `team [scaffold\|stamp]` | maintains the Getting-Started + Skill-Inventory pages; `scaffold` writes starter pages, `stamp` (default) refreshes the fact-blocks idempotently | no (wiki) |
+```text
+Assess this repo's code quality and give me a prioritized cleanup plan: the current numbers vs
+targets, the highest impact-for-effort fixes, and a sprint breakdown (quick wins first) with rough
+time estimates.
+```
 
-### Doc-coverage scorecard
-
-Resolves scope to `.ts`/`.tsx` (excludes tests/generated), enumerates exported symbols, and scores
-against targets: TSDoc summary ≥ 90% · prop `/** */` ≥ 90% · `@example` on 100% of API-surface
-symbols · module-header comment on 100% of non-trivial modules · "why" comments (qualitative). A
-symbol counts as documented when an immediately-preceding `/** */` block exists. Hotspots rank by
-`(exported symbols) × (1 − coverage)`.
-
-### Generators
-
-`extract-docs.mjs` (react-docgen-typescript → component/prop JSON) · `gen-schema-page.mjs`
-(Drizzle schema → reference page + Mermaid ER diagram) · `gen-team-pages.mjs` (scaffold/stamp the
-`cr:` fact regions from `package.json` + `.env.example`) · `linkify-wiki.mjs` (wrap backtick
-tokens that resolve to tracked files in blob links) · `wiki-slug.mjs` (canonical anchor slugs).
-
-### The comment standard
-
-**TSDoc, never PropTypes** (the prop interface is the contract). Four comment kinds: module
-header (why-not-what), TSDoc `/** */` summary, per-member docs, inline "why" notes. Tags:
-`@param @returns @example @remarks @see @throws @defaultValue @deprecated` — skipping ceremony that
-restates types. The component summary sits above the component (not its `Props` interface). The
-**AI-context test**: could a competent model use the symbol correctly from the comment alone? Also
-covers HTML (semantic/ARIA), CSS/Sass (KSS/SassDoc), and vanilla JS (JSDoc).
-
-### Markers / config
-
-`cr:` fact blocks — `prereqs`, `scripts`, `env` (Getting-Started), `stack` (Skill-Inventory);
-generated pages lead with `<!-- generated by /code-readability — edits will be overwritten -->`.
-Env knobs: `CR_TSCONFIG`, `CR_SCHEMA`, `CR_PKG`, `CR_ENV_EXAMPLE`, `CR_REPO_ROOT`.
+**Developer reference:** modes `assess` / `metrics` / `hotspots` / `sprint`; checks with targets
+(lint 0/0 · type-check 0 · coverage 80%+ · duplication <2% · `any` <50 · no file >500 LOC · no
+function >complexity 15); the Impact/Effort matrix and the 5-sprint model (Critical Blockers →
+Quick Wins → Architecture → Testing → Polish); deterministic CLI
+`skills/code-quality/scripts/code_quality.py assess` with `--fail-on-thresholds`.
 
 ---
 
-## github
+## code-readability — the documentation writer
 
-Manages GitHub Wiki pages and Project boards, handling each feature's non-obvious auth.
+**What it does for you:** writes and *maintains* the documentation — API references, a database
+diagram, and developer-onboarding guides — and keeps the facts inside them auto-updated so they
+never go stale. This is how new hires (and AI assistants) get productive fast, and how knowledge
+stops being trapped in a few people's heads. See [[Generated-Documentation]] for the full picture
+of what it produces.
 
-| Command | Does |
-|---|---|
-| `/github wiki list \| edit <page> \| create <page>` | clone/list/edit/create wiki pages |
-| `/github projects list \| view <number>` | list / view Project boards |
+**Ask Claude Code:**
 
-**Auth quirks it documents:** wiki **push requires SSH** (fine-grained PATs and HTTPS get 403 —
-use the `git@github.com:` URL); the wiki branch is `master`, not `main`, with no PR flow;
-issues/PRs/releases use the `gh` CLI OAuth token; **GitHub Projects need the `project` OAuth
-scope** (`gh auth refresh -s read:project,project`).
+```text
+Generate and publish this project's documentation to the wiki: an API reference from the code's
+own comments, and the Getting-Started and Skill-Inventory onboarding pages. Keep the facts
+(prerequisites, environment variables, run-scripts, stack versions) stamped from the source so
+they stay current, and never overwrite a hand-written page.
+```
+
+**Developer reference:** modes `assess` (doc-coverage scorecard) / `annotate` (the only
+code-editing mode — comments only, behavior-preserving) / `generate` / `publish` / `team
+[scaffold|stamp]`. Generators: `extract-docs.mjs`, `gen-schema-page.mjs`, `gen-team-pages.mjs`,
+`linkify-wiki.mjs`, `wiki-slug.mjs`. Comment standard: TSDoc-native, four comment kinds, the
+"AI-context test." `cr:` fact markers: `prereqs`, `scripts`, `env`, `stack`. Env knobs:
+`CR_TSCONFIG`, `CR_SCHEMA`, `CR_PKG`, `CR_ENV_EXAMPLE`, `CR_REPO_ROOT`.
 
 ---
 
-## wiki-publish
+## github & wiki-publish — publishing the results
 
-The shared **publishing substrate** beneath code-readability and code-health. It owns *how*
-generated facts reach the wiki — not the content — so neither producer reimplements it.
+**What they do for you:** put the dashboards, docs, and onboarding pages somewhere the whole team
+can see them (the project's GitHub Wiki), and keep them current — without ever clobbering a page a
+human wrote by hand.
 
-- **Marker convention:** only facts are regenerated, inside generic `<!--PREFIX:NAME-->…<!--/PREFIX:NAME-->`
-  regions; hand-authored prose around them stays curated. Each producer owns a prefix — `ch:`
-  (code-health), `cr:` (code-readability). A new producer just picks a prefix and emits a facts JSON.
-- **`stamp.mjs <facts.json> <prefix> <file.md>…`** — generic, idempotent marker stamper; handles
-  multi-line block values and is `$`-safe.
-- **`wiki-repo.mjs <url|clone|guard|push>`** — the git plumbing: derive the wiki SSH URL, clone,
-  **guard** (refuse to clobber any page lacking the generated marker), and commit/push (SSH-only,
-  with a clear auth error if the key is missing).
-- **Publish protocol:** `url → clone → producers write pages + emit facts → guard → stamp →
-  (linkify) → push`.
+**Developer reference (github):** `/github wiki list|edit|create`, `/github projects list|view`;
+auth quirks — wiki push is **SSH-only** (PATs/HTTPS get a 403), the wiki branch is `master`, and
+GitHub Projects need the `project` OAuth scope.
+
+**Developer reference (wiki-publish):** the shared substrate beneath code-health and
+code-readability. Only *facts* are regenerated, inside `<!--PREFIX:NAME-->…<!--/PREFIX:NAME-->`
+markers (`ch:` for code-health, `cr:` for code-readability), so hand-written prose is preserved.
+`stamp.mjs` fills markers; `wiki-repo.mjs` does the clone / **guard** (refuse to overwrite a page
+without the generated marker) / commit / push.
+
+---
+
+*Prefer the deep, formula-level version of the metrics? See [[Metrics]]. Want to actually set this
+up? See [[Installation]] and [[Usage]] — all copy-paste prompts.*
