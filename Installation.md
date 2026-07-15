@@ -17,6 +17,46 @@ internally, see [Technical](Technical).
   **no separate API key and no API billing**.
 - Claude Code installed and open in your repo.
 
+## Two ways to install
+
+quality-butler has two install paths, and most teams use both — they're complementary:
+
+| | **Plugin** (interactive) | **Workflow** (autonomous) |
+|---|---|---|
+| What you get | The agent + skills in *your* Claude Code — run them on demand | The butler running **unattended** in CI: every PR + weekly, opening fix PRs, filing issues, publishing the gate |
+| Runs | in your editor / terminal | in GitHub Actions |
+| Install | one command (just below) | copy one workflow file (steps 1–6) |
+| Updates | managed — new version on publish | you bump `SKILLS_REF` |
+
+Use the **plugin** to try the butler and run its skills by hand; use the **workflow** for the
+always-on engine (the gate, the weekly sweep, the trend). The plugin does *not* schedule anything —
+the autonomous "every PR + weekly" behavior is the workflow.
+
+## Install as a plugin (interactive use)
+
+Inside Claude Code:
+
+```
+/plugin marketplace add PrairieAster-Ai/quality-butler
+/plugin install quality-butler@prairieaster-quality-butler
+```
+
+Or from your shell:
+
+```bash
+claude plugin marketplace add PrairieAster-Ai/quality-butler
+claude plugin install quality-butler@prairieaster-quality-butler
+```
+
+That installs the agent (`@quality-butler`) plus the six skills, namespaced as
+`/quality-butler:code-health`, `/quality-butler:security-audit`, `/quality-butler:code-readability`,
+and so on. It's a **managed bundle** — it updates when a new version ships, so you *subscribe*
+rather than vendor files. (Want to hack on the files instead? Clone the repo and copy `skills/` +
+`agents/` in by hand.)
+
+For the autonomous engine — the quality gate, the weekly sweep, the durable trend — continue with
+the workflow steps below.
+
 ## 1. Install and configure the workflow
 
 The workflow is the **only file you commit** — it pulls the agent definition and the bundled skills
@@ -97,14 +137,11 @@ merge below the bar. Show me the workflow diff before committing.
 
 ## 6. (Optional) Run it locally too
 
-```text
-Set up quality-butler to run locally in Claude Code. Fetch the agent definition from
-https://raw.githubusercontent.com/PrairieAster-Ai/quality-butler/main/agents/quality-butler.md
-into .claude/agents/quality-butler.md, and install the six bundled skills from
-https://github.com/PrairieAster-Ai/quality-butler (the skills/ directory) into .claude/skills/.
-Then tell me to restart Claude Code (the agent registry loads at startup) and how to invoke it via
-/agents or `claude --agent quality-butler`.
-```
+For interactive/local use, **install the plugin** ([above](#install-as-a-plugin-interactive-use)) —
+one command, managed updates. It gives you `@quality-butler` and the `/quality-butler:*` skills in
+your Claude Code session. (The manual alternative — copying the agent into `.claude/agents/` and the
+skills into `.claude/skills/` by hand — still works but drifts and isn't versioned; the plugin is
+the recommended path.)
 
 ---
 
