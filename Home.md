@@ -26,6 +26,17 @@ Show me the diff before committing.
 Then continue with [[Installation]] for auth + verify, or jump to [[Usage]] for the three
 adoption paths.
 
+**Just want to try it interactively?** quality-butler also ships as a Claude Code **plugin** — one
+command installs the agent + skills locally (managed, versioned updates):
+
+```
+/plugin marketplace add PrairieAster-Ai/quality-butler
+/plugin install quality-butler@prairieaster-quality-butler
+```
+
+The plugin is for running the butler and its skills by hand; the workflow above is the autonomous
+"every PR + weekly" engine. See [[Installation]] for both.
+
 ## Getting started
 
 - [[Installation]] — **copy-paste prompts** to install, authenticate, verify, and turn on the gate.
