@@ -1,6 +1,6 @@
-# The steward on a real project: nearestniceweather
+# The butler on a real project: nearestniceweather
 
-This is the quality-steward running unattended on a live repository —
+This is the quality-butler running unattended on a live repository —
 **PrairieAster-Ai/nearest-nice-weather**,
 a Minnesota outdoor-recreation weather app. Every number and PR reference below is real, pulled
 from the repo on **2026-07-13**. It's a deliberately modest, single-maintainer project — which is
@@ -13,13 +13,13 @@ A TypeScript + React 18 single-page app (Vite, MUI, a Leaflet map) backed by Ver
 functions, organized as an npm-workspaces monorepo on Node 24. The `code-health` skill measures
 about **10.4k LOC across 64 files** in `apps/web/src`; the app is tested with Vitest, Playwright,
 and Jest. Over the last 30 days the repo saw **69 commits** — actively developed, and maintained
-with heavy bot assistance (Dependabot plus the steward itself).
+with heavy bot assistance (Dependabot plus the butler itself).
 
 ## The headline: CodeHealth A · 94 / 100
 
 The most recent reading rolls up to an **A (94/100)**, published to the live
 **Code Health Dashboard**
-the steward maintains on the project wiki. The component breakdown shows exactly the body-and-tail
+the butler maintains on the project wiki. The component breakdown shows exactly the body-and-tail
 story the [methodology](Metrics#why-an-average-would-lie-to-you) is built around:
 
 | Dimension | Weight | Score | What it says |
@@ -62,9 +62,9 @@ changed:
 changes constantly (60 revisions). That's the churn×complexity insight a static complexity
 ranking misses.
 
-## The steward at work
+## The butler at work
 
-The steward was installed in **PR #311**
+The butler was installed in **PR #311**
 (merged 2026-06-29) and has run on every PR and every Monday sweep since — the latest scheduled
 full sweep completed **2026-07-13**. What it has actually done splits cleanly along the
 [autonomy contract](Technical#the-autonomy-contract).
@@ -95,16 +95,16 @@ full sweep completed **2026-07-13**. What it has actually done splits cleanly al
   `mapPopup.ts`: an unchecked `as number` cast on nullable precipitation that bypasses the
   null-guard used for the sibling fields.
 
-Both were opened by the **2026-07-06 weekly sweep** — textbook examples of the steward correctly
+Both were opened by the **2026-07-06 weekly sweep** — textbook examples of the butler correctly
 declining to touch logic and instead surfacing it. It also files issues about its *own* pipeline
-when it drifts (**#331**, since fixed): the steward is subject to the same review it applies.
+when it drifts (**#331**, since fixed): the butler is subject to the same review it applies.
 
 **Durable memory across ephemeral runners.** The trend and the last-swept commit live on the
-**`steward-state` branch**
+**`butler-state` branch**
 (the `code-health/*` history TSVs, `codehealth-stamp.json`, and a `last-sweep-sha` marker), so
 each weekly sweep resumes exactly where the last ended — without the agent ever pushing to the
-default branch. The steward runs from
-**`.github/workflows/quality-steward.yml`**.
+default branch. The butler runs from
+**`.github/workflows/quality-butler.yml`**.
 
 ## Beyond code health: the app measures its own reliability
 
@@ -118,7 +118,7 @@ own **runtime** behavior, so problems surface as signals rather than support tic
 
 A codebase graded for structural health *and* wired to report its own reliability, deploy
 freshness, and errors is one you can operate with confidence. **The maturity is in the
-instrumentation — the same discipline the steward keeps applied to the code.**
+instrumentation — the same discipline the butler keeps applied to the code.**
 
 ## Onboarding, kept current
 
@@ -130,7 +130,7 @@ that stay in sync with the actual scripts and dependencies rather than drifting.
 
 ## The takeaway
 
-The steward didn't make this a healthy repo by fiat — it made the health *visible and
+The butler didn't make this a healthy repo by fiat — it made the health *visible and
 maintained*: a grade with a trend, a ranked list of where to spend effort next, safe fixes
 handled automatically, the judgment calls left to a human with the evidence attached, and docs that stay
 current. That's the difference between *having* metrics and *running on* them.

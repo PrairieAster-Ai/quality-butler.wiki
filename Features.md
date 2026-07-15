@@ -1,6 +1,6 @@
-# What quality-steward does
+# What quality-butler does
 
-This page explains, in plain terms, everything quality-steward can do for your team — and the
+This page explains, in plain terms, everything quality-butler can do for your team — and the
 business reason each capability matters. You operate all of it by **pasting prompts into Claude
 Code** (each grey block below has a copy button); you never need to run commands yourself.
 
@@ -8,7 +8,7 @@ Code** (each grey block below has a copy button); you never need to run commands
 > engineering manager, a technical lead. Where a section drops into formulas, thresholds, or
 > script names, that's the **developer reference** and non-technical readers can skip it.
 
-quality-steward is one agent that runs **six specialist skills**, the way a good engineering
+quality-butler is one agent that runs **six specialist skills**, the way a good engineering
 manager runs a team of experts:
 
 | Skill | What it does for you | In business terms |
@@ -24,7 +24,7 @@ manager runs a team of experts:
 
 ## The agent itself
 
-The steward has one job — **watch the health, fix the safe things, flag the rest, keep the docs
+The butler has one job — **watch the health, fix the safe things, flag the rest, keep the docs
 current** — and a strict safety model so you can leave it running unattended.
 
 **What it does, in business terms:**
@@ -49,8 +49,8 @@ current** — and a strict safety model so you can leave it running unattended.
 
 **Developer reference:** three run modes (per-PR, weekly sweep, on-demand `workflow_dispatch`); a
 three-tier autonomy contract (auto-fix safe → optional draft-PR for validated fixes → suggest the
-rest); the `quality-steward/gate` Check Run; suggestion/fix policies; durable state on a
-`steward-state` branch; the `steward:wontfix` dismissal loop; and large-repo chunking to stay
+rest); the `quality-butler/gate` Check Run; suggestion/fix policies; durable state on a
+`butler-state` branch; the `butler:wontfix` dismissal loop; and large-repo chunking to stay
 within the turn budget. Full detail in [[Technical]].
 
 ---
@@ -133,7 +133,7 @@ set each threshold just below today's value so it ratchets."*
 (`check-circular-deps.mjs`, `check-doc-coverage.mjs`), config in `code-health.config.json`
 (`dirs`, `docDirs`, `tsconfig`, `window`, `thresholds`, …), and outputs (`*-history.tsv`,
 `codehealth-stamp.json`, the `<!--ch:*-->`-marked dashboard). The durable trend lives on the
-`steward-state` branch. Requires dev-deps `typescript`, `dependency-cruiser`, `madge`.
+`butler-state` branch. Requires dev-deps `typescript`, `dependency-cruiser`, `madge`.
 
 ---
 
@@ -141,7 +141,7 @@ set each threshold just below today's value so it ratchets."*
 
 **What it does for you:** reads every proposed change and flags likely **bugs** and needless
 complexity before they merge — a tireless second reviewer on every pull request. It ships with
-Claude Code, so there's nothing to install. The steward runs it automatically on each PR and each
+Claude Code, so there's nothing to install. The butler runs it automatically on each PR and each
 weekly sweep, and turns confirmed problems into comments for the author.
 
 ---
@@ -223,13 +223,13 @@ code-editing mode — comments only, behavior-preserving) / `generate` / `publis
 
 ---
 
-## github & wiki-publish — publishing the results
+## github-wiki & wiki-publish — publishing the results
 
 **What they do for you:** put the dashboards, docs, and onboarding pages somewhere the whole team
 can see them (the project's GitHub Wiki), and keep them current — without ever clobbering a page a
 human wrote by hand.
 
-**Developer reference (github):** `/github wiki list|edit|create`, `/github projects list|view`;
+**Developer reference (github):** `/github-wiki wiki list|edit|create`, `/github-wiki projects list|view`;
 auth quirks — wiki push is **SSH-only** (PATs/HTTPS get a 403), the wiki branch is `master`, and
 GitHub Projects need the `project` OAuth scope.
 

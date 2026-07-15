@@ -1,23 +1,23 @@
-# quality-steward wiki
+# quality-butler wiki
 
-**quality-steward** is a CI-native Claude Code agent that monitors a transparent CodeHealth score,
+**quality-butler** is a CI-native Claude Code agent that monitors a transparent CodeHealth score,
 auto-fixes the safe mechanical issues via PR, escalates the non-trivial ones for review, and keeps
 living docs current — on every pull request and weekly.
 
 ## 🤖 Driven by prompts
 
-quality-steward *is* a Claude Code agent, so you don't set it up or operate it by hand — you
+quality-butler *is* a Claude Code agent, so you don't set it up or operate it by hand — you
 **paste prompts into Claude Code** (the CLI or IDE extension) running in your repo, and it does the
-work: installing the workflow, wiring up auth, running the steward, and reading back the results.
+work: installing the workflow, wiring up auth, running the butler, and reading back the results.
 The [[Installation]] and [[Usage]] pages are collections of copy-paste prompts (each block has a
 copy button). Start here — paste this into Claude Code:
 
 ```text
-Install the quality-steward agent into this repository as a GitHub Actions workflow.
+Install the quality-butler agent into this repository as a GitHub Actions workflow.
 Download the template from
-https://raw.githubusercontent.com/PrairieAster-Ai/quality-steward/main/agents/quality-steward.yml
-into .github/workflows/quality-steward.yml, then read the quality-steward wiki
-(https://github.com/PrairieAster-Ai/quality-steward/wiki), inspect THIS repo, and adapt it:
+https://raw.githubusercontent.com/PrairieAster-Ai/quality-butler/main/agents/quality-butler.yml
+into .github/workflows/quality-butler.yml, then read the quality-butler wiki
+(https://github.com/PrairieAster-Ai/quality-butler/wiki), inspect THIS repo, and adapt it:
 swap the stack-setup steps for my toolchain, fill PROJECT_CONFIG (metric command, green-gate,
 auto-fixable surface, doc-publish flow), and pin SKILLS_REF to the latest release tag.
 Show me the diff before committing.
@@ -34,10 +34,10 @@ adoption paths.
 
 ## Reference
 
-- [[Features]] — what the steward does for your team in plain language, with each metric's
+- [[Features]] — what the butler does for your team in plain language, with each metric's
   business value and reference (technical detail alongside).
 - [[Metrics]] — what good software metrics are and how the CodeHealth roll-up is computed.
-- [[Generated-Documentation]] — the living docs, dashboards, and onboarding pages the steward
+- [[Generated-Documentation]] — the living docs, dashboards, and onboarding pages the butler
   generates for your project and keeps current.
 - [[Technical]] — architecture, the autonomy contract, run modes, and the supply-chain model.
 - [[Language-Support]] — what works on TypeScript/React vs. other languages.
@@ -46,9 +46,9 @@ adoption paths.
 ## Understanding
 
 - [[Comparison]] — an honest positioning against the tools it overlaps.
-- [[Example-nearestniceweather]] — the steward running unattended on a real project.
+- [[Example-nearestniceweather]] — the butler running unattended on a real project.
 - [[Code-Health-Dashboard]] — the tool measured on its own repo (dogfooding).
 - [[Blog-Good-software-metrics]] — putting an AI agent on the job of keeping metrics alive.
 
 The agent and skill source lives in the repository at
-[github.com/PrairieAster-Ai/quality-steward](https://github.com/PrairieAster-Ai/quality-steward).
+[github.com/PrairieAster-Ai/quality-butler](https://github.com/PrairieAster-Ai/quality-butler).

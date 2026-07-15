@@ -6,7 +6,7 @@ decision — you don't need to read code to use this page.
 
 > **How to read this.** The prose is for everyone. The few **formulas** are clearly marked
 > *developer detail* and can be skipped. For every metric's business value in one table, see
-> [[Features]]; for the exact math, see [the methodology reference](https://github.com/PrairieAster-Ai/quality-steward/blob/main/skills/code-health/references/methodology.md).
+> [[Features]]; for the exact math, see [the methodology reference](https://github.com/PrairieAster-Ai/quality-butler/blob/main/skills/code-health/references/methodology.md).
 
 ## The real problem with code metrics
 
@@ -35,27 +35,27 @@ how bad the worst file is — never a single average that describes neither.
 (See [Why an average would lie to you](#why-an-average-would-lie-to-you).)
 
 **3. It's a trend, not a snapshot.**
-One reading tells you where you are; it can't tell you if you're improving or sliding. The steward
+One reading tells you where you are; it can't tell you if you're improving or sliding. The butler
 takes a reading every week, so the headline is always the **change** — "maintainability down 4
 points, duplication creeping up" — which is what actually prompts action. A number captured once
 and left to rot goes stale, and a stale number is worse than none.
 
 **4. It's actionable — it comes with an owner, a fix, and a payoff.**
-A metric you can't act on is trivia. Every view the steward publishes ends with an **"Improve &
+A metric you can't act on is trivia. Every view the butler publishes ends with an **"Improve &
 ROI"** line: the weakest area, the specific fix, and what you get for it. *"Refactor the map
 screen's effects into hooks"* beats *"complexity is high."*
 
 **5. It can be enforced, not just watched.**
 The strongest metric is one you can turn into a **gate** and ratchet tighter over time — no new
 circular dependencies, a test-coverage floor that can't drop. A number that's *measured* but never
-*enforced* is a silent gap: you own the smoke detector, you just never wired it up. (The steward's
+*enforced* is a silent gap: you own the smoke detector, you just never wired it up. (The butler's
 quality-coverage checklist exists precisely to catch capabilities you have but never turned on.)
 
 Notice that four of those five are about **use**, not measurement. That's the whole game.
 
 ## One honest number: the CodeHealth grade
 
-The steward rolls everything into a single **A–F letter grade and a 0–100 score** — the number you
+The butler rolls everything into a single **A–F letter grade and a 0–100 score** — the number you
 can put in front of a stakeholder to answer *"is our code health improving?"* Two things make it
 trustworthy:
 
@@ -79,7 +79,7 @@ and the metric behind it is in the [Features metric table](Features#every-metric
 
 > **Developer detail.** Each dimension is normalized against documented anchors —
 > `norm(v, good, bad) = clamp((v − bad)/(good − bad) · 100)` — then weighted and summed. The exact
-> anchors and formulas are in the [methodology reference](https://github.com/PrairieAster-Ai/quality-steward/blob/main/skills/code-health/references/methodology.md).
+> anchors and formulas are in the [methodology reference](https://github.com/PrairieAster-Ai/quality-butler/blob/main/skills/code-health/references/methodology.md).
 
 ### Why an average would lie to you
 
@@ -100,14 +100,14 @@ CodeHealth aggregates a *proportion of healthy code* plus a separate *worst-modu
 
 ## From number to action
 
-The point of all this isn't the grade — it's what happens next. Because the steward *runs* the
+The point of all this isn't the grade — it's what happens next. Because the butler *runs* the
 metrics (rather than just reporting them), the five properties become real: it makes the trend the
 headline, ranks the highest-payoff fixes (the **hotspots** — files that are both complex *and*
 changed constantly), does the safe cleanups itself, and can enforce the bar as a merge gate. The
 metric that changes a decision is the one still being acted on next quarter.
 
 See it on a live project: the [[Example-nearestniceweather|nearestniceweather case study]] (a
-steady CodeHealth **A · 94/100**, with the real hotspots and the improvements the steward made).
+steady CodeHealth **A · 94/100**, with the real hotspots and the improvements the butler made).
 
 ## Sources
 
@@ -120,4 +120,4 @@ The grade is built on established, published measures — not invented ones:
 - [van Deursen — Think twice before using the Maintainability Index](https://avandeursen.com/2014/08/29/think-twice-before-using-the-maintainability-index/)
 
 For the exact formulas, thresholds, and dashboard layout, see the
-[methodology reference](https://github.com/PrairieAster-Ai/quality-steward/blob/main/skills/code-health/references/methodology.md).
+[methodology reference](https://github.com/PrairieAster-Ai/quality-butler/blob/main/skills/code-health/references/methodology.md).

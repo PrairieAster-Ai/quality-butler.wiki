@@ -1,6 +1,6 @@
 **[[Home]]**
 
-*🤖 Driven by copy-paste [Claude Code](https://github.com/PrairieAster-Ai/quality-steward) prompts.*
+*🤖 Driven by copy-paste [Claude Code](https://github.com/PrairieAster-Ai/quality-butler) prompts.*
 
 ### Getting started
 

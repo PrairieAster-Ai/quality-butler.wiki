@@ -1,12 +1,12 @@
 # Language support
 
-An honest answer to "will the steward work on my repo?" The short version: **review and security
+An honest answer to "will the butler work on my repo?" The short version: **review and security
 are multi-language; the metrics and documentation are TypeScript/React-first, with a
 language-agnostic fallback for a partial health score.** The detail matters, so here it is.
 
 ## Why support is uneven
 
-The steward composes several skills, and they don't all analyze code the same way:
+The butler composes several skills, and they don't all analyze code the same way:
 
 - The **review** skills operate on a *diff* using the model plus language-agnostic scanners, so they
   work broadly across languages.
@@ -35,7 +35,7 @@ language-agnostic subset. "Not yet" = TypeScript-only today.
 ## What security-audit covers
 
 `security-audit` is genuinely multi-language. Its deterministic pre-pass selects tools by what's in
-the diff (full list in [`skills/security-audit/references/tools.md`](https://github.com/PrairieAster-Ai/quality-steward/blob/main/skills/security-audit/references/tools.md)):
+the diff (full list in [`skills/security-audit/references/tools.md`](https://github.com/PrairieAster-Ai/quality-butler/blob/main/skills/security-audit/references/tools.md)):
 
 | Language / surface | Tools |
 |---|---|
@@ -88,4 +88,4 @@ skills were built for.
 You do **not** get, on a non-TS repo today: the Maintainability-Index-based grade, TSDoc-generated
 API documentation, or the TS/npm-specific `code-quality` loop. Extending the metric and doc skills to
 other language ecosystems is a natural place to contribute — see
-[CONTRIBUTING.md](https://github.com/PrairieAster-Ai/quality-steward/blob/main/CONTRIBUTING.md).
+[CONTRIBUTING.md](https://github.com/PrairieAster-Ai/quality-butler/blob/main/CONTRIBUTING.md).

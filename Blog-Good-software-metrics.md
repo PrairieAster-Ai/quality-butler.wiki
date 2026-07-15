@@ -62,13 +62,13 @@ point.
 Keeping metrics alive is really four recurring jobs: **track** them, **maintain** the code
 against them, **document** the result, and **communicate** it to humans. Each is exactly the kind
 of judgment-plus-drudgery loop that a well-scoped agent handles well. The
-quality-steward is one such agent — a
+quality-butler is one such agent — a
 Claude Code agent that runs on every pull request and on a weekly schedule. Here's how it maps to
 the four jobs, with what it's actually done on nearestniceweather.
 
 ### 1. Track — a reading every week, and a trend that survives
 
-The steward runs a metrics roll-up on a schedule and accumulates each reading into a trend, so a
+The butler runs a metrics roll-up on a schedule and accumulates each reading into a trend, so a
 regression is the *headline*, not a needle in a log. On nearestniceweather that roll-up is a
 single **CodeHealth grade: A, 94/100**, composed from six weighted dimensions — documentation,
 maintainability, structure, resilience, type/size safety, and dependency security.
@@ -80,8 +80,8 @@ because the body and the tail of the distribution tell different stories and one
 blur both.
 
 There's a genuine subtlety AI doesn't magically solve here: a trend needs history, and CI runners
-are ephemeral. The steward handles it by persisting the trend and a `last-sweep-sha` marker on a
-dedicated `steward-state` branch — never the default branch — so each weekly sweep resumes where
+are ephemeral. The butler handles it by persisting the trend and a `last-sweep-sha` marker on a
+dedicated `butler-state` branch — never the default branch — so each weekly sweep resumes where
 the last ended. (And to be honest about limits: nearestniceweather has only a handful of dated
 readings so far. A trend line needs time to earn its slope; the machinery is what matters
 early.)
@@ -90,7 +90,7 @@ early.)
 
 This is where automating quality gets dangerous, and where the design matters most. An agent that
 edits your code needs a hard boundary between what it's allowed to change and what it must leave
-alone. The steward's **autonomy contract** draws it like this:
+alone. The butler's **autonomy contract** draws it like this:
 
 - **Safe, mechanical changes are auto-applied** — but only on a branch and a PR, never a direct
   push to the default branch, and only when the build stays green *and* the non-comment diff is
@@ -118,7 +118,7 @@ this is safe to leave running.
 
 ### 3. Document — living docs and a dashboard that don't drift
 
-Documentation rots because updating it is a separate chore from changing the code. The steward
+Documentation rots because updating it is a separate chore from changing the code. The butler
 folds it into the same loop: it regenerates API docs from TSDoc, refreshes a
 Code Health Dashboard,
 and only publishes when the code surface actually changed. The metrics and the prose
@@ -128,7 +128,7 @@ byproduct of the sweep.
 
 ### 4. Communicate — put the number where a human will see it, in terms they care about
 
-A metric that lives only in a JSON file communicates nothing. The steward's outputs are the
+A metric that lives only in a JSON file communicates nothing. The butler's outputs are the
 communication surface: a graded dashboard organized *by business outcome* (risk, throughput,
 onboarding), inline PR comments where the change is being reviewed, and durable issues for the
 things that need a human. The medium is chosen so the message lands where the decision is made.
@@ -156,7 +156,7 @@ still being taken next month.
 
 ---
 
-*The quality-steward agent, its bundled skills, and the full methodology are open source at
-github.com/PrairieAster-Ai/quality-steward.
+*The quality-butler agent, its bundled skills, and the full methodology are open source at
+github.com/PrairieAster-Ai/quality-butler.
 Every figure in this post is a real reading from
 nearestniceweather as of July 2026.*

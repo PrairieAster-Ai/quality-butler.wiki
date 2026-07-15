@@ -1,6 +1,6 @@
 # Generated documentation & onboarding
 
-"Document" is the steward's third outcome (after *monitor* and *suggest*). On every sweep it
+"Document" is the butler's third outcome (after *monitor* and *suggest*). On every sweep it
 regenerates and re-publishes a set of **living wiki pages** for the repository it watches —
 API reference, dashboards, and developer onboarding — and keeps their facts stamped from the
 source so they never drift. This page is about what those pages are and how they stay true.
@@ -9,7 +9,7 @@ The doc-publishing is done by the bundled [[Features|code-readability]] and code
 the shared `wiki-publish` substrate; you turn it on with the workflow's **doc-publish flow** knob
 (see [[Installation]]).
 
-## What the steward generates
+## What the butler generates
 
 | Wiki page(s) | Produced by | Generated from |
 |---|---|---|
@@ -41,7 +41,7 @@ that lacks the generated marker), and it only publishes when the code surface ac
 
 ## Developer onboarding
 
-The steward maintains two human-facing onboarding pages so a new contributor is never reading
+The butler maintains two human-facing onboarding pages so a new contributor is never reading
 stale setup notes:
 
 - **Getting-Started** — the *fresh clone → running localhost* path (Diátaxis *how-to*). The prose
@@ -54,12 +54,12 @@ stale setup notes:
 with a `doctor` + `bootstrap` flow — a read-only `doctor` that detects missing tools/versions/
 secrets and prints the exact fix, and an idempotent `bootstrap` that goes install → env → seed →
 run. That's a separate **dev-onboarding** skill (not bundled here); the
-[[Example-nearestniceweather|reference project]] runs it alongside the steward, so its
+[[Example-nearestniceweather|reference project]] runs it alongside the butler, so its
 Getting-Started page and its `doctor`/`bootstrap` scripts stay in lockstep.
 
 ## See it live
 
-On the reference project the steward maintains all of these on its wiki — for example its
+On the reference project the butler maintains all of these on its wiki — for example its
 [Code Health Dashboard](https://github.com/PrairieAster-Ai/nearest-nice-weather/wiki/Code-Health-Dashboard),
 [Getting-Started](https://github.com/PrairieAster-Ai/nearest-nice-weather/wiki/Getting-Started),
 [Skill-Inventory](https://github.com/PrairieAster-Ai/nearest-nice-weather/wiki/Skill-Inventory), and
@@ -70,8 +70,8 @@ On the reference project the steward maintains all of these on its wiki — for 
 Paste into Claude Code:
 
 ```text
-Set up quality-steward's documentation generation for this repo. Configure the doc-publish flow in
-my quality-steward workflow, then do a first pass now: run `/code-readability generate` and
+Set up quality-butler's documentation generation for this repo. Configure the doc-publish flow in
+my quality-butler workflow, then do a first pass now: run `/code-readability generate` and
 `/code-readability publish` to build the API reference on my wiki, `/code-readability team scaffold`
 to create the Getting-Started and Skill-Inventory onboarding pages (I'll fill the prose; you stamp
 the fact-blocks), and confirm the Code Health Dashboard is published. Never overwrite a
