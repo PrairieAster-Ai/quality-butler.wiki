@@ -59,6 +59,7 @@ The plugin is for running the butler and its skills by hand; the workflow above 
 - [[Comparison]] — an honest positioning against the tools it overlaps.
 - [[Example-nearestniceweather]] — the butler running unattended on a real project.
 - [[Code-Health-Dashboard]] — the tool measured on its own repo (dogfooding).
+- [[Portfolio]] — CodeHealth across four PrairieAster repos (the aggregate rollup, live).
 - [[Blog-Good-software-metrics]] — putting an AI agent on the job of keeping metrics alive.
 
 The agent and skill source lives in the repository at
