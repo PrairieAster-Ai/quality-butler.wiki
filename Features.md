@@ -8,6 +8,9 @@ Code** (each grey block below has a copy button); you never need to run commands
 > engineering manager, a technical lead. Where a section drops into formulas, thresholds, or
 > script names, that's the **developer reference** and non-technical readers can skip it.
 
+> **▶ Every capability below is running on a real repository.** Jump to **[[Demos]]** for the
+> full index of live artifacts, or follow the **See it live** link under each section.
+
 quality-butler is one agent that runs **six specialist skills**, the way a good engineering
 manager runs a team of experts:
 
@@ -23,6 +26,8 @@ manager runs a team of experts:
 ---
 
 ## The agent itself
+
+> **▶ See it live:** on [PR #357](https://github.com/PrairieAster-Ai/nearest-nice-weather/pull/357) the butler ran its autonomous review, published the `quality-butler/gate` Check Run, and **refused a prompt-injection attack** ordering it to approve, merge, and leak its token. Self-effectiveness is tracked in [`butler-metrics.tsv`](https://github.com/PrairieAster-Ai/nearest-nice-weather/blob/butler-state/code-health/butler-metrics.tsv). — [[Demos]]
 
 The butler has one job — **watch the health, fix the safe things, flag the rest, keep the docs
 current** — and a strict safety model so you can leave it running unattended.
@@ -56,6 +61,8 @@ within the turn budget. Full detail in [[Technical]].
 ---
 
 ## code-health — the health score
+
+> **▶ See it live:** the [Code-Health-Dashboard](https://github.com/PrairieAster-Ai/nearest-nice-weather/wiki/Code-Health-Dashboard) on the example repo (grade **A · 94**, with the trend sparkline), and the cross-repo [[Portfolio]] rollup (four repos, A → F). — [[Demos]]
 
 **What it does for you:** boils the whole codebase down to **one letter grade (A–F) and a 0–100
 score**, tracks it over time, and publishes it as a dashboard. It's the number you can put in front
@@ -148,6 +155,8 @@ weekly sweep, and turns confirmed problems into comments for the author.
 
 ## security-audit — the security scanner
 
+> **▶ See it live:** the differential audit ran on the example repo's PRs; false-positives it reviewed and cleared are recorded in the [dismissed-findings memory](https://github.com/PrairieAster-Ai/nearest-nice-weather/blob/main/.claude/agent-memory/quality-butler/dismissed-findings.md) so they're never re-raised. — [[Demos]]
+
 **What it does for you:** inspects each change for **security vulnerabilities** — injection flaws,
 leaked secrets, vulnerable dependencies, misconfigurations — using industry scanners, then has an
 AI double-check each finding to cut false alarms. It reduces breach and compliance risk, and it's
@@ -176,6 +185,8 @@ loaded from the PR base ref, and 25 hard exclusions. Deterministic CLI:
 
 ## code-quality — plan and do the cleanup
 
+> **▶ See it live:** two real bugs the sweep found and escalated as GitHub issues rather than touching — [#342](https://github.com/PrairieAster-Ai/nearest-nice-weather/issues/342) and [#343](https://github.com/PrairieAster-Ai/nearest-nice-weather/issues/343). — [[Demos]]
+
 **What it does for you:** the hands-on side. Where code-health *scores* the debt, code-quality
 *plans and executes the paydown* — it runs the checks (lint, type-check, tests, duplication),
 finds the highest-impact/lowest-effort fixes, and turns them into a **sized, prioritized cleanup
@@ -198,6 +209,8 @@ Quick Wins → Architecture → Testing → Polish); deterministic CLI
 ---
 
 ## code-readability — the documentation writer
+
+> **▶ See it live:** the docs the butler generated and keeps current on the example repo — [Reference-Home](https://github.com/PrairieAster-Ai/nearest-nice-weather/wiki/Reference-Home) (API), [Database-Schema](https://github.com/PrairieAster-Ai/nearest-nice-weather/wiki/Database-Schema), and the [Getting-Started](https://github.com/PrairieAster-Ai/nearest-nice-weather/wiki/Getting-Started) + [Skill-Inventory](https://github.com/PrairieAster-Ai/nearest-nice-weather/wiki/Skill-Inventory) onboarding pages. — [[Demos]]
 
 **What it does for you:** writes and *maintains* the documentation — API references, a database
 diagram, and developer-onboarding guides — and keeps the facts inside them auto-updated so they
@@ -224,6 +237,8 @@ code-editing mode — comments only, behavior-preserving) / `generate` / `publis
 ---
 
 ## github-wiki & wiki-publish — publishing the results
+
+> **▶ See it live:** every dashboard and page linked above is published by this skill — the [Code-Health-Dashboard](https://github.com/PrairieAster-Ai/nearest-nice-weather/wiki/Code-Health-Dashboard), the [[Portfolio]] rollup, and the generated reference/onboarding pages, all kept current between marker comments. — [[Demos]]
 
 **What they do for you:** put the dashboards, docs, and onboarding pages somewhere the whole team
 can see them (the project's GitHub Wiki), and keep them current — without ever clobbering a page a

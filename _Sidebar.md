@@ -10,6 +10,7 @@
 ### Reference
 
 - [[Features]]
+- [[Demos]]
 - [[Metrics]]
 - [[Generated-Documentation]]
 - [[Technical]]
