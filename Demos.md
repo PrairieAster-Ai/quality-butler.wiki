@@ -39,7 +39,8 @@ feature in [[Features]] links here.
 
 | Feature | Live demo |
 |---|---|
-| Differential audit (semgrep · gitleaks · osv-scanner · eslint-security) | ran on nnw PRs; false-positives auto-dismissed into the [memory](https://github.com/PrairieAster-Ai/nearest-nice-weather/blob/main/.claude/agent-memory/quality-butler/dismissed-findings.md) |
+| Full-repo baseline audit (semgrep · gitleaks · osv-scanner) | the [**Security-Audit** page](https://github.com/PrairieAster-Ai/nearest-nice-weather/wiki/Security-Audit) on the example repo — **71 raw scanner signals triaged down to 1 confirmed LOW finding**, with every dismissal and its reason |
+| False-positive triage / memory | the [dismissed-findings memory](https://github.com/PrairieAster-Ai/nearest-nice-weather/blob/main/.claude/agent-memory/quality-butler/dismissed-findings.md) — cleared hits recorded so they're never re-raised |
 
 ## Distribution
 

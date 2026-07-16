@@ -155,7 +155,7 @@ weekly sweep, and turns confirmed problems into comments for the author.
 
 ## security-audit — the security scanner
 
-> **▶ See it live:** the differential audit ran on the example repo's PRs; false-positives it reviewed and cleared are recorded in the [dismissed-findings memory](https://github.com/PrairieAster-Ai/nearest-nice-weather/blob/main/.claude/agent-memory/quality-butler/dismissed-findings.md) so they're never re-raised. — [[Demos]]
+> **▶ See it live:** a real audit on the example repo — the [Security-Audit](https://github.com/PrairieAster-Ai/nearest-nice-weather/wiki/Security-Audit) page took **71 raw scanner signals down to 1 confirmed LOW finding**, recording each dismissal (and its reason) in the [dismissed-findings memory](https://github.com/PrairieAster-Ai/nearest-nice-weather/blob/main/.claude/agent-memory/quality-butler/dismissed-findings.md) so it's never re-raised. — [[Demos]]
 
 **What it does for you:** inspects each change for **security vulnerabilities** — injection flaws,
 leaked secrets, vulnerable dependencies, misconfigurations — using industry scanners, then has an
