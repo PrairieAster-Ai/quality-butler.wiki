@@ -50,6 +50,8 @@ The plugin is for running the butler and its skills by hand; the workflow above 
 - [[Demos]] — every capability with a link to a **live artifact** it produced on a real repo
   (the quality gate, the prompt-injection refusal, the dashboards, the portfolio rollup).
 - [[Metrics]] — what good software metrics are and how the CodeHealth roll-up is computed.
+- [[Audience-Personas]] — who the dashboards are *for* (the PM who presents them and the
+  non-technical exec who decides) and how every metric is encoded for them.
 - [[Generated-Documentation]] — the living docs, dashboards, and onboarding pages the butler
   generates for your project and keeps current.
 - [[Technical]] — architecture, the autonomy contract, run modes, and the supply-chain model.

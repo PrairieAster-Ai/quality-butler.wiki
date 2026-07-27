@@ -12,6 +12,7 @@
 - [[Features]]
 - [[Demos]]
 - [[Metrics]]
+- [[Audience-Personas]]
 - [[Generated-Documentation]]
 - [[Technical]]
 - [[Language-Support]]
