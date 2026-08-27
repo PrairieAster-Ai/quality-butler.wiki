@@ -60,6 +60,9 @@ The plugin is for running the butler and its skills by hand; the workflow above 
 
 ## Understanding
 
+- [[How-It-Earns-Its-Keep]] — **start here if you approve budgets.** What it does, what it
+  prevents, what it costs, and how you know the numbers are honest. No engineering background
+  assumed.
 - [[Comparison]] — an honest positioning against the tools it overlaps.
 - [[Example-nearestniceweather]] — the butler running unattended on a real project.
 - [[Code-Health-Dashboard]] — the tool measured on its own repo (dogfooding).

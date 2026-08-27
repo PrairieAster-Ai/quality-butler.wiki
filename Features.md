@@ -97,6 +97,12 @@ source.
 | **Test coverage** | How much of the code the automated tests actually exercise. Low coverage means regressions reach customers. | statement + branch coverage via the test runner | [Code coverage](https://en.wikipedia.org/wiki/Code_coverage) |
 | **Dependency security** | Known security vulnerabilities in the third-party libraries you rely on — direct breach and compliance risk. | advisory counts by severity from the package audit + OSV data | [OSV](https://osv.dev/) |
 | **Type-safety (`any` usage)** | Spots where the language's safety net is switched off — each one is a place bugs slip through undetected. | count of explicit `any` annotations | [TypeScript `any`](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#any) |
+| **Duplicate declarations** | The same rule defined in two places. They agree the day they are written and drift afterwards, so one screen quietly stops matching the other. The characteristic failure of AI-assisted work. | `duplicate-declarations.mjs`: same exported name in two files; same shape is a warning, different shape is a bug that already happened | [Single source of truth](https://en.wikipedia.org/wiki/Single_source_of_truth) |
+| **Mutation score** | Whether the tests actually check anything. Coverage says a line ran; it does not say anyone verified the result. | `mutation-score.mjs`: changes the source under the tests and asks whether they notice. Only files with a colocated test are mutated. Nightly, not per-change | [Mutation testing](https://en.wikipedia.org/wiki/Mutation_testing) |
+| **Verification ratio** | How much change landed with no matching test movement. A large diff that moved no test is either safe by construction or unverified, and the number makes someone say which. | `delivery-metrics.mjs`: non-test lines changed per test line | [DORA](https://dora.dev/) |
+| **Change-failure rate** | The share of commits that fix or revert something. A proxy for the DORA measure, since the tool cannot see your incident data. | `delivery-metrics.mjs`, from commit history; labelled as a proxy | [DORA](https://dora.dev/) |
+| **Time to detect** | How old the broken lines were when someone finally fixed them. Not how fast you fix: how long it stayed hidden. | `delivery-metrics.mjs`, blaming the changed lines rather than the file | [DORA](https://dora.dev/) |
+| **Gate liveness** | Which of your quality checks has ever actually been observed to fail. A gate that quietly stopped working looks exactly like a healthy repo. | `gate-liveness.mjs`: gate-shaped scripts no workflow invokes, plus CI steps that have run many times and never gone red | [Test oracle](https://en.wikipedia.org/wiki/Test_oracle) |
 | **Oversized files** | Files too big to hold in your head — a navigation and review bottleneck that slows the whole team. | count of files over 500 lines of code | [Long file / God object](https://en.wikipedia.org/wiki/God_object) |
 
 ### How the grade is calculated
@@ -126,6 +132,58 @@ when crossed, and can be ratcheted tighter over time so quality only improves:
 new circular import, below an 80% doc-coverage floor, or a function over cognitive-complexity 15;
 set each threshold just below today's value so it ratchets."*
 
+### Built for teams shipping with AI assistance
+
+> **▶ Why this exists.** Deploy frequency and lead time measure how fast work leaves the keyboard,
+> and that is precisely the part assistance made cheap. They rise whether or not the work is good,
+> so they stop discriminating. These measures target what got harder instead.
+
+- **Duplicate declarations** finds the same contract defined in two places. An assistant works in
+  the context it was given: asked to add a field to a screen, it declares the type where it is
+  looking, because the other declaration is in a file it never opened. The result compiles, passes
+  review, and is wrong later rather than now. Same name and same shape is a warning that it will
+  drift; same name and different shape is a bug that has already happened. Validated against a
+  repo where six such drifts had been fixed by hand: run at the commit before the fix, it
+  independently flagged all six.
+- **Mutation score** answers whether the tests test anything. Under assistance, test volume is
+  nearly free and a test asserting "it did not throw" looks like a test that verifies the answer.
+  On the repo this was built for, a sample of eight found that every test on one component
+  asserted a failure path and none asserted success, so a `return true` could have become
+  `return false` untouched.
+- **Delivery metrics** keep the DORA measures that still mean something and drop the two that
+  stopped: verification ratio, change-failure rate, and time to detect.
+
+### When it refuses to give you a number
+
+A dashboard that fills a gap with a flattering default is worse than no dashboard. This is why an
+empty repository used to score **100/100, grade A**: every missing input had a generous default
+behind it, so absence of evidence was being scored as evidence of health.
+
+- A dimension with no input reads **NOT MEASURED** and is excluded from the score rather than
+  defaulted to a good value.
+- A reading missing any dimension is a **partial reading and gets no grade at all.** The executive
+  summary says the reading is incomplete instead of describing a codebase it did not measure.
+  Renormalizing over just the measured weight is the same mistake wearing a different hat: it
+  scored one dimension out of six as "100/100, grade A."
+- A partial reading is **kept out of the trend chart,** because the line would connect two
+  readings that were not measuring the same thing. `--allow-partial` overrides for a repo that is
+  not instrumented yet.
+
+### Checks that are known to work
+
+**A check that has never been observed to fail has not been shown to work.** Several checks in
+this project were silently inert at some point and passed while inert: a diagram check that passed
+on an empty diagram list, a doc generator that exited successfully with none of its tooling
+installed, a trend chart drawn from a history nobody had written.
+
+- **Negative controls** (`selftest.mjs`) plant known-bad input and assert each gate fires: an
+  unmeasured dimension, a partial reading, a history row narrower than its header, a copy of the
+  skill the repo did not pin. There are 13, and each negative is paired with a positive so the
+  suite cannot pass by having everything break. CI runs them on every push.
+- **Gate liveness** asks the same question about *your* checks. It is deliberately a question and
+  not a verdict: plenty of gates never fail because the code is good. It tells you which checks you
+  have no evidence about, and the fix is to write each one a negative control.
+
 ### Other capabilities
 
 - **Trend chart** — a score-over-time sparkline on the dashboard (`ch:trend`).
@@ -136,7 +194,9 @@ set each threshold just below today's value so it ratchets."*
 - **Portfolio rollup** — aggregates the grade across many repositories into one org dashboard.
 
 **Developer reference:** producer scripts (`maintainability-report.mjs`, `complexity-report.mjs`,
-`hotspot-report.mjs`, …), the roll-up (`codehealth-report.mjs`), gate checks
+`hotspot-report.mjs`, `duplicate-declarations.mjs`, `delivery-metrics.mjs`, `gate-liveness.mjs`,
+`mutation-score.mjs`, …), the roll-up (`codehealth-report.mjs`), self-verification
+(`selftest.mjs`, `check-manifests.mjs`), gate checks
 (`check-circular-deps.mjs`, `check-doc-coverage.mjs`), config in `code-health.config.json`
 (`dirs`, `docDirs`, `tsconfig`, `window`, `thresholds`, …), and outputs (`*-history.tsv`,
 `codehealth-stamp.json`, the `<!--ch:*-->`-marked dashboard). The durable trend lives on the

@@ -154,6 +154,42 @@ finding the maintainer dismissed — don't re-raise it).
 - **Subscription-token auth only.** Do not set `ANTHROPIC_API_KEY` alongside
   `CLAUDE_CODE_OAUTH_TOKEN` — it silently takes precedence.
 
+## Self-verification: negative controls and CI
+
+This repository audits other repositories and, until v0.7.0, had no automated check of its own.
+Its gates were verified by hand once, at the moment they were written, and several were inert for
+weeks afterwards while continuing to report success: a mermaid check that passed on an empty
+diagram list, a doc generator that exited 0 with none of its tooling installed, a trend chart
+drawn from a history nobody wrote.
+
+The governing principle is now **a gate that has never been shown to fail has not been shown to
+work.**
+
+### `selftest.mjs` — negative controls
+
+Plants known-bad input and asserts the relevant gate fires. Current coverage is 13 controls,
+including an unmeasured dimension, a partial reading, a history row narrower than its header, and
+a copy of the skill the repo did not pin. Two properties keep it honest:
+
+- **Every negative is paired with a positive,** so the suite cannot pass by having everything
+  break at once.
+- **The controls are mutation-tested:** break the guard, watch the check go red. This was done
+  for each of the original nine when the suite was written.
+
+Two of the controls were earned rather than designed. Matching a script's command on its first
+token counted `echo nope` as an invocation, because workflow files contain the word `echo`. That
+was found by planting a dead gate and watching the detector fail to notice it.
+
+### `check-manifests.mjs`
+
+Asserts `plugin.json` points at paths that exist, advertises every skill on disk, and matches the
+newest changelog entry. It drifted three minor versions behind the tags before anyone noticed.
+
+### CI
+
+`.github/workflows/ci.yml` runs both scripts on every push and pull request. Run `selftest.mjs` in
+your own CI too if you vendor the skill.
+
 ## Self-effectiveness metrics
 
 The butler tracks its *own* output as a trend: `.claude/butler/butler-metrics.mjs` counts fixes

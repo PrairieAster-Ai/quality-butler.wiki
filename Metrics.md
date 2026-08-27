@@ -77,6 +77,31 @@ trustworthy:
 Grade bands: **A ≥ 90 · B 80–89 · C 70–79 · D 60–69 · F < 60.** Each dimension's business meaning
 and the metric behind it is in the [Features metric table](Features#every-metric-it-measures).
 
+### A sixth property: it admits what it did not measure
+
+The five properties above are about making a metric *useful*. This one is about making the score
+*trustworthy*, and it was learned the hard way.
+
+Every dimension used to fall back to a hardcoded default when its input was missing, and every
+default was a good value: no security history meant zero advisories, no coupling history meant
+zero coupled pairs, a documentation probe that failed to match meant 100% documented. A repository
+with no source files and no measurement history at all scored Maintainability 100 and Security
+100. It only avoided an A because two dimensions divided by zero. **Absence of evidence was being
+scored as evidence of health.**
+
+The rule now:
+
+- A dimension with no input reads **NOT MEASURED** and is excluded from the score.
+- A reading missing any dimension is a **partial reading and gets no grade.** Renormalizing over
+  the measured weight is the same mistake in a new place: it turned one measured dimension out of
+  six into a confident "100/100, grade A" for an empty repository. The summary now says the
+  reading is incomplete.
+- A partial reading is **refused entry to the trend,** because the chart would draw a line between
+  it and a complete reading as though they were comparable.
+
+A score that can say "I don't know" is worth more than one that always produces a number, because
+only the first one can be believed when it does produce one.
+
 > **Developer detail.** Each dimension is normalized against documented anchors —
 > `norm(v, good, bad) = clamp((v − bad)/(good − bad) · 100)` — then weighted and summed. The exact
 > anchors and formulas are in the [methodology reference](https://github.com/PrairieAster-Ai/quality-butler/blob/main/skills/code-health/references/methodology.md).
