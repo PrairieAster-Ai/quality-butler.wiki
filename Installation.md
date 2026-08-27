@@ -1,6 +1,6 @@
 # Installing the quality-butler
 
-quality-butler *is* a Claude Code agent — so the fastest way to install and configure it is to let
+quality-butler *is* a Claude Code agent, so the fastest way to install and configure it is to let
 Claude Code do it. Each step below is a **prompt you copy and paste into Claude Code** (the CLI or
 the IDE extension) running in your repository. Use the copy button on each block, paste it into
 Claude Code, and let it do the work.
@@ -19,17 +19,17 @@ internally, see [Technical](Technical).
 
 ## Two ways to install
 
-quality-butler has two install paths, and most teams use both — they're complementary:
+quality-butler has two install paths, and most teams use both: they're complementary:
 
 | | **Plugin** (interactive) | **Workflow** (autonomous) |
 |---|---|---|
-| What you get | The agent + skills in *your* Claude Code — run them on demand | The butler running **unattended** in CI: every PR + weekly, opening fix PRs, filing issues, publishing the gate |
+| What you get | The agent + skills in *your* Claude Code: run them on demand | The butler running **unattended** in CI: every PR + weekly, opening fix PRs, filing issues, publishing the gate |
 | Runs | in your editor / terminal | in GitHub Actions |
-| Install | one command (just below) | copy one workflow file (steps 1–6) |
-| Updates | managed — new version on publish | you bump `SKILLS_REF` |
+| Install | one command (just below) | copy one workflow file (steps 1-6) |
+| Updates | managed: new version on publish | you bump `SKILLS_REF` |
 
 Use the **plugin** to try the butler and run its skills by hand; use the **workflow** for the
-always-on engine (the gate, the weekly sweep, the trend). The plugin does *not* schedule anything —
+always-on engine (the gate, the weekly sweep, the trend). The plugin does *not* schedule anything:
 the autonomous "every PR + weekly" behavior is the workflow.
 
 ## Install as a plugin (interactive use)
@@ -50,16 +50,16 @@ claude plugin install quality-butler@prairieaster-quality-butler
 
 That installs the agent (`@quality-butler`) plus the six skills, namespaced as
 `/quality-butler:code-health`, `/quality-butler:security-audit`, `/quality-butler:code-readability`,
-and so on. It's a **managed bundle** — it updates when a new version ships, so you *subscribe*
+and so on. It's a **managed bundle**: it updates when a new version ships, so you *subscribe*
 rather than vendor files. (Want to hack on the files instead? Clone the repo and copy `skills/` +
 `agents/` in by hand.)
 
-For the autonomous engine — the quality gate, the weekly sweep, the durable trend — continue with
+For the autonomous engine, the quality gate, the weekly sweep, the durable trend, continue with
 the workflow steps below.
 
 ## 1. Install and configure the workflow
 
-The workflow is the **only file you commit** — it pulls the agent definition and the bundled skills
+The workflow is the **only file you commit**: it pulls the agent definition and the bundled skills
 from the quality-butler repo at runtime, pinned to a reviewed commit. Paste this into Claude Code:
 
 ```text
@@ -92,14 +92,14 @@ Help me authenticate the quality-butler workflow with my Claude subscription (no
 - Tell me to run `claude setup-token` myself and paste back the one-year OAuth token it prints.
 - Then set that token as the Actions secret named EXACTLY CLAUDE_CODE_OAUTH_TOKEN
   (use `gh secret set CLAUDE_CODE_OAUTH_TOKEN`).
-- Check that NO `ANTHROPIC_API_KEY` secret exists — it silently overrides the subscription token
-  and bills the API instead — and if one exists, tell me to remove it.
+- Check that NO `ANTHROPIC_API_KEY` secret exists: it silently overrides the subscription token
+  and bills the API instead, and if one exists, tell me to remove it.
 - Remind me the token expires yearly.
 ```
 
 ## 3. Verify before you rely on it
 
-The workflow ships a **zero-side-effect `verify` mode** — it authenticates and returns without
+The workflow ships a **zero-side-effect `verify` mode**: it authenticates and returns without
 touching your repo:
 
 ```text
@@ -137,15 +137,15 @@ merge below the bar. Show me the workflow diff before committing.
 
 ## 6. (Optional) Run it locally too
 
-For interactive/local use, **install the plugin** ([above](#install-as-a-plugin-interactive-use)) —
+For interactive/local use, **install the plugin** ([above](#install-as-a-plugin-interactive-use)):
 one command, managed updates. It gives you `@quality-butler` and the `/quality-butler:*` skills in
-your Claude Code session. (The manual alternative — copying the agent into `.claude/agents/` and the
-skills into `.claude/skills/` by hand — still works but drifts and isn't versioned; the plugin is
+your Claude Code session. (The manual alternative: copying the agent into `.claude/agents/` and the
+skills into `.claude/skills/` by hand: still works but drifts and isn't versioned; the plugin is
 the recommended path.)
 
 ---
 
-## Reference — what Claude Code fills in
+## Reference: what Claude Code fills in
 
 The prompts above ask Claude Code to fill the workflow's `PROJECT_CONFIG`. These are the knobs;
 anything left unset is skipped gracefully. Included here so you can review or correct what it wrote.
@@ -159,20 +159,20 @@ anything left unset is skipped gracefully. Included here so you can review or co
 | **Quality-gate policy** | the pass/fail conditions for the Check Run | score delta / new HIGH finding / new circular import |
 | **Suggestion policy** | severity floor + per-run cap + aging | min MEDIUM · max 10/run · 90-day age-out |
 
-`SKILLS_REF` must be pinned to a **commit SHA or release tag**, never a moving branch — the butler
+`SKILLS_REF` must be pinned to a **commit SHA or release tag**, never a moving branch: the butler
 runs with write permissions, so this is a supply-chain boundary (see
 [Technical](Technical#supply-chain--security)).
 
 ## Troubleshooting (paste any symptom to Claude Code)
 
-If something misbehaves, describe it to Claude Code — e.g. *"my quality-butler run failed with
+If something misbehaves, describe it to Claude Code: e.g. *"my quality-butler run failed with
 `error_max_turns`, diagnose and fix it."* Common cases:
 
 | Symptom | Fix |
 |---|---|
-| `Could not fetch an OIDC token` | The job needs `id-token: write` (workflow-level). It's in the template — confirm you copied the whole file. |
+| `Could not fetch an OIDC token` | The job needs `id-token: write` (workflow-level). It's in the template; confirm you copied the whole file. |
 | Auth fails despite the secret | Ensure no `ANTHROPIC_API_KEY` secret exists (it wins); confirm the token isn't expired. |
 | Butler run blocks on `npm`/`gh`/`git` | Swap `--permission-mode acceptEdits` for `--dangerously-skip-permissions` in `claude_args` (safe on an ephemeral runner; the agent's guardrails forbid pushing to the default branch). Try `acceptEdits` first. |
 | Run fails with `error_max_turns` | The sweep is doing too much for the turn budget. Raise `--max-turns` and/or shrink the first-sweep window. PR-mode runs are far lighter. |
-| Per-PR review doesn't run on a **public** repo's outside PRs | Expected — GitHub withholds secrets from fork PRs. Keep the trigger as `pull_request`; **never** switch to `pull_request_target` (it would expose your token to untrusted fork code). |
+| Per-PR review doesn't run on a **public** repo's outside PRs | Expected: GitHub withholds secrets from fork PRs. Keep the trigger as `pull_request`; **never** switch to `pull_request_target` (it would expose your token to untrusted fork code). |
 | Duplicate PRs/issues across runs | The agent dedupes against open `butler/*` PRs and matching issues; ensure `memory: project` is set so it remembers across runs. |

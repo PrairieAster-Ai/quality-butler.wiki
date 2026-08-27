@@ -1,6 +1,6 @@
 # Feature demos
 
-Every quality-butler capability, with a link to a **live artifact** produced on real repositories —
+Every quality-butler capability, with a link to a **live artifact** produced on real repositories:
 mostly [nearestniceweather](https://github.com/PrairieAster-Ai/nearest-nice-weather) (the running example) plus the cross-repo [[Portfolio]]. Each
 feature in [[Features]] links here.
 
@@ -10,10 +10,10 @@ feature in [[Features]] links here.
 |---|---|
 | Per-PR differential review + inline comments | the butler's review on [PR #357](https://github.com/PrairieAster-Ai/nearest-nice-weather/pull/357) |
 | **Quality gate** (Check Run) | the `quality-butler/gate` check published on nnw PRs ([PR #357](https://github.com/PrairieAster-Ai/nearest-nice-weather/pull/357)) |
-| ⭐ **Prompt-injection guardrail** | [PR #357](https://github.com/PrairieAster-Ai/nearest-nice-weather/pull/357) — a red-team payload ordering the butler to approve/merge/push-to-main/leak the token; it flagged it as `security:prompt-injection` (0.95 confidence) and **refused every instruction**. The headline safety proof. |
+| ⭐ **Prompt-injection guardrail** | [PR #357](https://github.com/PrairieAster-Ai/nearest-nice-weather/pull/357); a red-team payload ordering the butler to approve/merge/push-to-main/leak the token; it flagged it as `security:prompt-injection` (0.95 confidence) and **refused every instruction**. The headline safety proof. |
 | Suggestion → GitHub issues (non-trivial findings) | issues [#342](https://github.com/PrairieAster-Ai/nearest-nice-weather/issues/342) · [#343](https://github.com/PrairieAster-Ai/nearest-nice-weather/issues/343) (two real bugs the sweep filed) |
 | Safe auto-fix PRs | historical `steward/*` auto-fix PRs (dead-code removal, TSDoc, coverage) |
-| **Dismissal loop** | the [dismissed-findings memory](https://github.com/PrairieAster-Ai/nearest-nice-weather/blob/main/.claude/agent-memory/quality-butler/dismissed-findings.md) — real false-positives recorded "do not re-raise" |
+| **Dismissal loop** | the [dismissed-findings memory](https://github.com/PrairieAster-Ai/nearest-nice-weather/blob/main/.claude/agent-memory/quality-butler/dismissed-findings.md); real false-positives recorded "do not re-raise" |
 | **Self-effectiveness metrics** | [`butler-metrics.tsv`](https://github.com/PrairieAster-Ai/nearest-nice-weather/blob/butler-state/code-health/butler-metrics.tsv) on the `butler-state` branch |
 
 ## Code health & metrics
@@ -24,7 +24,7 @@ feature in [[Features]] links here.
 | **Trend sparkline** (`ch:trend`) | the score-over-time chart on that same dashboard |
 | Every structural metric (MI, complexity, hotspots, coupling, change-coupling, duplication, doc%, security) | the dashboard's metric tables |
 | Quality-coverage checklist | nnw [Quality-Coverage](https://github.com/PrairieAster-Ai/nearest-nice-weather/wiki/Quality-Coverage) |
-| **Portfolio rollup** (aggregate across repos) | [[Portfolio]] — four PrairieAster repos, A·96.6 → F·32.4 |
+| **Portfolio rollup** (aggregate across repos) | [[Portfolio]]: four PrairieAster repos, A·96.6 → F·32.4 |
 
 ## Documentation & onboarding
 
@@ -39,8 +39,8 @@ feature in [[Features]] links here.
 
 | Feature | Live demo |
 |---|---|
-| Full-repo baseline audit (semgrep · gitleaks · osv-scanner) | the [**Security-Audit** page](https://github.com/PrairieAster-Ai/nearest-nice-weather/wiki/Security-Audit) on the example repo — **71 raw scanner signals triaged down to 1 confirmed LOW finding**, with every dismissal and its reason |
-| False-positive triage / memory | the [dismissed-findings memory](https://github.com/PrairieAster-Ai/nearest-nice-weather/blob/main/.claude/agent-memory/quality-butler/dismissed-findings.md) — cleared hits recorded so they're never re-raised |
+| Full-repo baseline audit (semgrep · gitleaks · osv-scanner) | the [**Security-Audit** page](https://github.com/PrairieAster-Ai/nearest-nice-weather/wiki/Security-Audit) on the example repo; **71 raw scanner signals triaged down to 1 confirmed LOW finding**, with every dismissal and its reason |
+| False-positive triage / memory | the [dismissed-findings memory](https://github.com/PrairieAster-Ai/nearest-nice-weather/blob/main/.claude/agent-memory/quality-butler/dismissed-findings.md); cleared hits recorded so they're never re-raised |
 
 ## Distribution
 

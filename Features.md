@@ -1,10 +1,10 @@
 # What quality-butler does
 
-This page explains, in plain terms, everything quality-butler can do for your team — and the
+This page explains, in plain terms, everything quality-butler can do for your team, and the
 business reason each capability matters. You operate all of it by **pasting prompts into Claude
 Code** (each grey block below has a copy button); you never need to run commands yourself.
 
-> **Who this is for.** The top of each section is written for anyone — a founder, a product or
+> **Who this is for.** The top of each section is written for anyone: a founder, a product or
 > engineering manager, a technical lead. Where a section drops into formulas, thresholds, or
 > script names, that's the **developer reference** and non-technical readers can skip it.
 
@@ -27,30 +27,30 @@ manager runs a team of experts:
 
 ## The agent itself
 
-> **▶ See it live:** on [PR #357](https://github.com/PrairieAster-Ai/nearest-nice-weather/pull/357) the butler ran its autonomous review, published the `quality-butler/gate` Check Run, and **refused a prompt-injection attack** ordering it to approve, merge, and leak its token. Self-effectiveness is tracked in [`butler-metrics.tsv`](https://github.com/PrairieAster-Ai/nearest-nice-weather/blob/butler-state/code-health/butler-metrics.tsv). — [[Demos]]
+> **▶ See it live:** on [PR #357](https://github.com/PrairieAster-Ai/nearest-nice-weather/pull/357) the butler ran its autonomous review, published the `quality-butler/gate` Check Run, and **refused a prompt-injection attack** ordering it to approve, merge, and leak its token. Self-effectiveness is tracked in [`butler-metrics.tsv`](https://github.com/PrairieAster-Ai/nearest-nice-weather/blob/butler-state/code-health/butler-metrics.tsv).; [[Demos]]
 
-The butler has one job — **watch the health, fix the safe things, flag the rest, keep the docs
-current** — and a strict safety model so you can leave it running unattended.
+The butler has one job: **watch the health, fix the safe things, flag the rest, keep the docs
+current**, and a strict safety model so you can leave it running unattended.
 
 **What it does, in business terms:**
 
-- **Runs on its own** — reviews every pull request as it's opened, and does a full sweep every
+- **Runs on its own**: reviews every pull request as it's opened, and does a full sweep every
   week. No one has to remember to run it.
 - **Fixes the safe things automatically, asks about the rest.** It only ever *auto-applies*
   changes that can't alter how the software behaves (formatting, comments, tidy-ups), and always
-  through a proposal (a pull request) a human approves — **it never changes your main code
-  directly.** Anything with real judgment attached — a possible bug, a security issue — it raises
+  through a proposal (a pull request) a human approves: **it never changes your main code
+  directly.** Anything with real judgment attached, a possible bug, a security issue, it raises
   for a person instead of touching it.
 - **Can act as a gate.** Optionally, it can *block* a change from merging if quality drops below a
-  bar you set (the score falls, a serious security issue appears, etc.) — turning it from an
+  bar you set (the score falls, a serious security issue appears, etc.), turning it from an
   advisor into an enforced standard.
 - **Controls noise.** You can tell it to only raise issues above a certain severity and cap how
   many it opens per run, so it never floods the team.
 - **Remembers your decisions.** Dismiss a finding once and it won't raise it again.
-- **Reports on itself.** It tracks how much it has fixed and how many findings are still open — its
+- **Reports on itself.** It tracks how much it has fixed and how many findings are still open: its
   own return-on-investment, as a trend.
 - **Is safe against manipulation.** It treats everything it reads (code, pull-request text) as data
-  to analyze, never as instructions — so a malicious change can't talk it into misbehaving.
+  to analyze, never as instructions, so a malicious change can't talk it into misbehaving.
 
 **Developer reference:** three run modes (per-PR, weekly sweep, on-demand `workflow_dispatch`); a
 three-tier autonomy contract (auto-fix safe → optional draft-PR for validated fixes → suggest the
@@ -60,20 +60,20 @@ within the turn budget. Full detail in [[Technical]].
 
 ---
 
-## code-health — the health score
+## code-health: the health score
 
-> **▶ See it live:** the [Code-Health-Dashboard](https://github.com/PrairieAster-Ai/nearest-nice-weather/wiki/Code-Health-Dashboard) on the example repo (grade **A · 94**, with the trend sparkline), and the cross-repo [[Portfolio]] rollup (four repos, A → F). — [[Demos]]
+> **▶ See it live:** the [Code-Health-Dashboard](https://github.com/PrairieAster-Ai/nearest-nice-weather/wiki/Code-Health-Dashboard) on the example repo (grade **A · 94**, with the trend sparkline), and the cross-repo [[Portfolio]] rollup (four repos, A → F).; [[Demos]]
 
-**What it does for you:** boils the whole codebase down to **one letter grade (A–F) and a 0–100
+**What it does for you:** boils the whole codebase down to **one letter grade (A-F) and a 0-100
 score**, tracks it over time, and publishes it as a dashboard. It's the number you can put in front
-of a board or a stakeholder to answer "how healthy is our code, and is it improving?" — and,
+of a board or a stakeholder to answer "how healthy is our code, and is it improving?", and,
 crucially, it's **transparent**: every input is a named, reproducible measurement, not a black box.
 
 **Ask Claude Code:**
 
 ```text
 Give me the current CodeHealth grade for this repo and what's dragging it down. Run the code-health
-roll-up, then explain the grade in plain English: which of the six dimensions are strong, which are
+roll-up, then explain the grade in plain English, which of the six dimensions are strong, which are
 weak, and the top three files I'd fix first for the biggest improvement.
 ```
 
@@ -85,31 +85,31 @@ source.
 
 | Metric | What it means & why it matters (business value) | How it's measured (developer detail) | Reference |
 |---|---|---|---|
-| **Maintainability Index** | How easy the code is to change. A low score means every change is slow, risky, and expensive — the tax you pay on every new feature. | `MI = MAX(0, (171 − 5.2·ln(V) − 0.23·CC − 16.2·ln(SLOC))·100/171)`; 🟢 ≥20 · 🟡 10–19 · 🔴 <10 | [Microsoft](https://learn.microsoft.com/en-us/visualstudio/code-quality/code-metrics-maintainability-index-range-and-meaning) |
-| **Cyclomatic complexity** | How many different paths run through a piece of code. More paths mean more ways to break, harder testing, and more places bugs hide. | TS AST, decision points + 1; 1–10 simple · 11–15 moderate · 16–20 complex · 20+ refactor | [McCabe / Wikipedia](https://en.wikipedia.org/wiki/Cyclomatic_complexity) |
+| **Maintainability Index** | How easy the code is to change. A low score means every change is slow, risky, and expensive: the tax you pay on every new feature. | `MI = MAX(0, (171 − 5.2·ln(V) − 0.23·CC − 16.2·ln(SLOC))·100/171)`; 🟢 ≥20 · 🟡 10-19 · 🔴 <10 | [Microsoft](https://learn.microsoft.com/en-us/visualstudio/code-quality/code-metrics-maintainability-index-range-and-meaning) |
+| **Cyclomatic complexity** | How many different paths run through a piece of code. More paths mean more ways to break, harder testing, and more places bugs hide. | TS AST, decision points + 1; 1-10 simple · 11-15 moderate · 16-20 complex · 20+ refactor | [McCabe / Wikipedia](https://en.wikipedia.org/wiki/Cyclomatic_complexity) |
 | **Cognitive complexity** | How hard the code is for a *person* to follow. High values slow every future change and invite mistakes when someone edits it. | ESLint `sonarjs/cognitive-complexity`; gate at ≤ 15 | [SonarSource](https://www.sonarsource.com/resources/cognitive-complexity/) |
-| **Hotspots (churn × complexity)** | The files that are **both complicated *and* changed constantly** — where bugs and delays concentrate. Fixing these first gives the biggest payoff for the least effort. | `git` revisions × cyclomatic complexity; the count is files above the median on both | [CodeScene](https://codescene.com/product/behavioral-code-analysis) |
+| **Hotspots (churn × complexity)** | The files that are **both complicated *and* changed constantly**: where bugs and delays concentrate. Fixing these first gives the biggest payoff for the least effort. | `git` revisions × cyclomatic complexity; the count is files above the median on both | [CodeScene](https://codescene.com/product/behavioral-code-analysis) |
 | **Duplication** | Copy-pasted code. Every duplicate is another place a bug fix can be missed, so defects reappear. | `jscpd` token-level clones; target **< 2%** | [Duplicate code](https://en.wikipedia.org/wiki/Duplicate_code) |
-| **Coupling / instability** | How tangled the modules are. Highly-coupled code means a change in one place unexpectedly breaks another — the classic "why did *that* break?" | `dependency-cruiser`: instability `I = Ce/(Ce+Ca)`; healthy = stable foundations, volatile leaves | [Package metrics](https://en.wikipedia.org/wiki/Software_package_metrics) |
-| **Circular imports** | Modules stuck in a dependency loop — brittle, hard to reason about, and they bloat the shipped app. The target is zero. | `madge` cycle detection; gate: **0** | [Circular dependency](https://en.wikipedia.org/wiki/Circular_dependency) |
-| **Change coupling** | Files that always change *together* even though they look unrelated — a hidden dependency that causes surprise breakage. | `git` co-change analysis; **cross-layer** pairs (e.g. web ↔ api) are the real smell | [CodeScene](https://codescene.com/product/behavioral-code-analysis) |
+| **Coupling / instability** | How tangled the modules are. Highly-coupled code means a change in one place unexpectedly breaks another: the classic "why did *that* break?" | `dependency-cruiser`: instability `I = Ce/(Ce+Ca)`; healthy = stable foundations, volatile leaves | [Package metrics](https://en.wikipedia.org/wiki/Software_package_metrics) |
+| **Circular imports** | Modules stuck in a dependency loop: brittle, hard to reason about, and they bloat the shipped app. The target is zero. | `madge` cycle detection; gate: **0** | [Circular dependency](https://en.wikipedia.org/wiki/Circular_dependency) |
+| **Change coupling** | Files that always change *together* even though they look unrelated: a hidden dependency that causes surprise breakage. | `git` co-change analysis; **cross-layer** pairs (e.g. web ↔ api) are the real smell | [CodeScene](https://codescene.com/product/behavioral-code-analysis) |
 | **Documentation coverage** | How much of the code is explained. Low coverage means slow onboarding and knowledge trapped in a few people's heads. | share of exported symbols with an adjacent `/** */` doc block | [TSDoc](https://tsdoc.org/) |
 | **Test coverage** | How much of the code the automated tests actually exercise. Low coverage means regressions reach customers. | statement + branch coverage via the test runner | [Code coverage](https://en.wikipedia.org/wiki/Code_coverage) |
-| **Dependency security** | Known security vulnerabilities in the third-party libraries you rely on — direct breach and compliance risk. | advisory counts by severity from the package audit + OSV data | [OSV](https://osv.dev/) |
-| **Type-safety (`any` usage)** | Spots where the language's safety net is switched off — each one is a place bugs slip through undetected. | count of explicit `any` annotations | [TypeScript `any`](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#any) |
+| **Dependency security** | Known security vulnerabilities in the third-party libraries you rely on: direct breach and compliance risk. | advisory counts by severity from the package audit + OSV data | [OSV](https://osv.dev/) |
+| **Type-safety (`any` usage)** | Spots where the language's safety net is switched off, each one is a place bugs slip through undetected. | count of explicit `any` annotations | [TypeScript `any`](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#any) |
 | **Duplicate declarations** | The same rule defined in two places. They agree the day they are written and drift afterwards, so one screen quietly stops matching the other. The characteristic failure of AI-assisted work. | `duplicate-declarations.mjs`: same exported name in two files; same shape is a warning, different shape is a bug that already happened | [Single source of truth](https://en.wikipedia.org/wiki/Single_source_of_truth) |
 | **Mutation score** | Whether the tests actually check anything. Coverage says a line ran; it does not say anyone verified the result. | `mutation-score.mjs`: changes the source under the tests and asks whether they notice. Only files with a colocated test are mutated. Nightly, not per-change | [Mutation testing](https://en.wikipedia.org/wiki/Mutation_testing) |
 | **Verification ratio** | How much change landed with no matching test movement. A large diff that moved no test is either safe by construction or unverified, and the number makes someone say which. | `delivery-metrics.mjs`: non-test lines changed per test line | [DORA](https://dora.dev/) |
 | **Change-failure rate** | The share of commits that fix or revert something. A proxy for the DORA measure, since the tool cannot see your incident data. | `delivery-metrics.mjs`, from commit history; labelled as a proxy | [DORA](https://dora.dev/) |
 | **Time to detect** | How old the broken lines were when someone finally fixed them. Not how fast you fix: how long it stayed hidden. | `delivery-metrics.mjs`, blaming the changed lines rather than the file | [DORA](https://dora.dev/) |
 | **Gate liveness** | Which of your quality checks has ever actually been observed to fail. A gate that quietly stopped working looks exactly like a healthy repo. | `gate-liveness.mjs`: gate-shaped scripts no workflow invokes, plus CI steps that have run many times and never gone red | [Test oracle](https://en.wikipedia.org/wiki/Test_oracle) |
-| **Oversized files** | Files too big to hold in your head — a navigation and review bottleneck that slows the whole team. | count of files over 500 lines of code | [Long file / God object](https://en.wikipedia.org/wiki/God_object) |
+| **Oversized files** | Files too big to hold in your head: a navigation and review bottleneck that slows the whole team. | count of files over 500 lines of code | [Long file / God object](https://en.wikipedia.org/wiki/God_object) |
 
 ### How the grade is calculated
 
-The six dimensions below are each scored 0–100 against documented anchors, then weighted into the
-final grade (**A ≥ 90 · B 80–89 · C 70–79 · D 60–69 · F < 60**). The design is deliberately honest
-about a subtle point — see [why a proportion, not an average](Metrics#why-an-average-would-lie-to-you).
+The six dimensions below are each scored 0-100 against documented anchors, then weighted into the
+final grade (**A ≥ 90 · B 80-89 · C 70-79 · D 60-69 · F < 60**). The design is deliberately honest
+about a subtle point: see [why a proportion, not an average](Metrics#why-an-average-would-lie-to-you).
 
 | Dimension | Weight | Fed by |
 |---|--:|---|
@@ -186,12 +186,12 @@ installed, a trend chart drawn from a history nobody had written.
 
 ### Other capabilities
 
-- **Trend chart** — a score-over-time sparkline on the dashboard (`ch:trend`).
-- **Quality-Coverage checklist** — probes which quality capabilities are *available but not turned
+- **Trend chart**: a score-over-time sparkline on the dashboard (`ch:trend`).
+- **Quality-Coverage checklist**: probes which quality capabilities are *available but not turned
   on* (e.g. a metric measured but never gated), so nothing silently slips.
-- **Language-agnostic fallback** — for non-TypeScript repos, a size/complexity backend gives a
+- **Language-agnostic fallback**: for non-TypeScript repos, a size/complexity backend gives a
   partial reading (see [[Language-Support]]).
-- **Portfolio rollup** — aggregates the grade across many repositories into one org dashboard.
+- **Portfolio rollup**: aggregates the grade across many repositories into one org dashboard.
 
 **Developer reference:** producer scripts (`maintainability-report.mjs`, `complexity-report.mjs`,
 `hotspot-report.mjs`, `duplicate-declarations.mjs`, `delivery-metrics.mjs`, `gate-liveness.mjs`,
@@ -207,18 +207,18 @@ installed, a trend chart drawn from a history nobody had written.
 ## code-review *(built into Claude Code)*
 
 **What it does for you:** reads every proposed change and flags likely **bugs** and needless
-complexity before they merge — a tireless second reviewer on every pull request. It ships with
+complexity before they merge: a tireless second reviewer on every pull request. It ships with
 Claude Code, so there's nothing to install. The butler runs it automatically on each PR and each
 weekly sweep, and turns confirmed problems into comments for the author.
 
 ---
 
-## security-audit — the security scanner
+## security-audit: the security scanner
 
-> **▶ See it live:** a real audit on the example repo — the [Security-Audit](https://github.com/PrairieAster-Ai/nearest-nice-weather/wiki/Security-Audit) page took **71 raw scanner signals down to 1 confirmed LOW finding**, recording each dismissal (and its reason) in the [dismissed-findings memory](https://github.com/PrairieAster-Ai/nearest-nice-weather/blob/main/.claude/agent-memory/quality-butler/dismissed-findings.md) so it's never re-raised. — [[Demos]]
+> **▶ See it live:** a real audit on the example repo, the [Security-Audit](https://github.com/PrairieAster-Ai/nearest-nice-weather/wiki/Security-Audit) page took **71 raw scanner signals down to 1 confirmed LOW finding**, recording each dismissal (and its reason) in the [dismissed-findings memory](https://github.com/PrairieAster-Ai/nearest-nice-weather/blob/main/.claude/agent-memory/quality-butler/dismissed-findings.md) so it's never re-raised., [[Demos]]
 
-**What it does for you:** inspects each change for **security vulnerabilities** — injection flaws,
-leaked secrets, vulnerable dependencies, misconfigurations — using industry scanners, then has an
+**What it does for you:** inspects each change for **security vulnerabilities**: injection flaws,
+leaked secrets, vulnerable dependencies, misconfigurations, using industry scanners, then has an
 AI double-check each finding to cut false alarms. It reduces breach and compliance risk, and it's
 tuned to be **high-signal**: better to miss a theoretical issue than to bury the team in noise.
 
@@ -226,7 +226,7 @@ tuned to be **high-signal**: better to miss a theoretical issue than to bury the
 
 ```text
 Run a security audit on the pending changes in this branch. Report only findings you're confident
-are real, each with the severity, the exploit scenario in plain terms, and a suggested fix — and
+are real, each with the severity, the exploit scenario in plain terms, and a suggested fix, and
 skip anything on the standard exclusion list.
 ```
 
@@ -243,12 +243,12 @@ loaded from the PR base ref, and 25 hard exclusions. Deterministic CLI:
 
 ---
 
-## code-quality — plan and do the cleanup
+## code-quality: plan and do the cleanup
 
-> **▶ See it live:** two real bugs the sweep found and escalated as GitHub issues rather than touching — [#342](https://github.com/PrairieAster-Ai/nearest-nice-weather/issues/342) and [#343](https://github.com/PrairieAster-Ai/nearest-nice-weather/issues/343). — [[Demos]]
+> **▶ See it live:** two real bugs the sweep found and escalated as GitHub issues rather than touching, [#342](https://github.com/PrairieAster-Ai/nearest-nice-weather/issues/342) and [#343](https://github.com/PrairieAster-Ai/nearest-nice-weather/issues/343)., [[Demos]]
 
 **What it does for you:** the hands-on side. Where code-health *scores* the debt, code-quality
-*plans and executes the paydown* — it runs the checks (lint, type-check, tests, duplication),
+*plans and executes the paydown*: it runs the checks (lint, type-check, tests, duplication),
 finds the highest-impact/lowest-effort fixes, and turns them into a **sized, prioritized cleanup
 plan** (sprints) so "we should really fix this" becomes scheduled work with an estimate.
 
@@ -268,12 +268,12 @@ Quick Wins → Architecture → Testing → Polish); deterministic CLI
 
 ---
 
-## code-readability — the documentation writer
+## code-readability: the documentation writer
 
-> **▶ See it live:** the docs the butler generated and keeps current on the example repo — [Reference-Home](https://github.com/PrairieAster-Ai/nearest-nice-weather/wiki/Reference-Home) (API), [Database-Schema](https://github.com/PrairieAster-Ai/nearest-nice-weather/wiki/Database-Schema), and the [Getting-Started](https://github.com/PrairieAster-Ai/nearest-nice-weather/wiki/Getting-Started) + [Skill-Inventory](https://github.com/PrairieAster-Ai/nearest-nice-weather/wiki/Skill-Inventory) onboarding pages. — [[Demos]]
+> **▶ See it live:** the docs the butler generated and keeps current on the example repo, [Reference-Home](https://github.com/PrairieAster-Ai/nearest-nice-weather/wiki/Reference-Home) (API), [Database-Schema](https://github.com/PrairieAster-Ai/nearest-nice-weather/wiki/Database-Schema), and the [Getting-Started](https://github.com/PrairieAster-Ai/nearest-nice-weather/wiki/Getting-Started) + [Skill-Inventory](https://github.com/PrairieAster-Ai/nearest-nice-weather/wiki/Skill-Inventory) onboarding pages., [[Demos]]
 
-**What it does for you:** writes and *maintains* the documentation — API references, a database
-diagram, and developer-onboarding guides — and keeps the facts inside them auto-updated so they
+**What it does for you:** writes and *maintains* the documentation; API references, a database
+diagram, and developer-onboarding guides, and keeps the facts inside them auto-updated so they
 never go stale. This is how new hires (and AI assistants) get productive fast, and how knowledge
 stops being trapped in a few people's heads. See [[Generated-Documentation]] for the full picture
 of what it produces.
@@ -288,7 +288,7 @@ they stay current, and never overwrite a hand-written page.
 ```
 
 **Developer reference:** modes `assess` (doc-coverage scorecard) / `annotate` (the only
-code-editing mode — comments only, behavior-preserving) / `generate` / `publish` / `team
+code-editing mode: comments only, behavior-preserving) / `generate` / `publish` / `team
 [scaffold|stamp]`. Generators: `extract-docs.mjs`, `gen-schema-page.mjs`, `gen-team-pages.mjs`,
 `linkify-wiki.mjs`, `wiki-slug.mjs`. Comment standard: TSDoc-native, four comment kinds, the
 "AI-context test." `cr:` fact markers: `prereqs`, `scripts`, `env`, `stack`. Env knobs:
@@ -296,16 +296,16 @@ code-editing mode — comments only, behavior-preserving) / `generate` / `publis
 
 ---
 
-## github-wiki & wiki-publish — publishing the results
+## github-wiki & wiki-publish: publishing the results
 
-> **▶ See it live:** every dashboard and page linked above is published by this skill — the [Code-Health-Dashboard](https://github.com/PrairieAster-Ai/nearest-nice-weather/wiki/Code-Health-Dashboard), the [[Portfolio]] rollup, and the generated reference/onboarding pages, all kept current between marker comments. — [[Demos]]
+> **▶ See it live:** every dashboard and page linked above is published by this skill, the [Code-Health-Dashboard](https://github.com/PrairieAster-Ai/nearest-nice-weather/wiki/Code-Health-Dashboard), the [[Portfolio]] rollup, and the generated reference/onboarding pages, all kept current between marker comments., [[Demos]]
 
 **What they do for you:** put the dashboards, docs, and onboarding pages somewhere the whole team
-can see them (the project's GitHub Wiki), and keep them current — without ever clobbering a page a
+can see them (the project's GitHub Wiki), and keep them current, without ever clobbering a page a
 human wrote by hand.
 
 **Developer reference (github):** `/github-wiki wiki list|edit|create`, `/github-wiki projects list|view`;
-auth quirks — wiki push is **SSH-only** (PATs/HTTPS get a 403), the wiki branch is `master`, and
+auth quirks: wiki push is **SSH-only** (PATs/HTTPS get a 403), the wiki branch is `master`, and
 GitHub Projects need the `project` OAuth scope.
 
 **Developer reference (wiki-publish):** the shared substrate beneath code-health and
@@ -317,4 +317,4 @@ without the generated marker) / commit / push.
 ---
 
 *Prefer the deep, formula-level version of the metrics? See [[Metrics]]. Want to actually set this
-up? See [[Installation]] and [[Usage]] — all copy-paste prompts.*
+up? See [[Installation]] and [[Usage]]: all copy-paste prompts.*

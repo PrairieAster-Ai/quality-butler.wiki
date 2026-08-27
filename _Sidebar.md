@@ -4,8 +4,8 @@
 
 ### Getting started
 
-- [[Installation]] — prompts
-- [[Usage]] — prompts
+- [[Installation]]: prompts
+- [[Usage]]: prompts
 
 ### Reference
 
@@ -20,7 +20,7 @@
 
 ### Understanding
 
-- [[How-It-Earns-Its-Keep]] — for leadership
+- [[How-It-Earns-Its-Keep]]: for leadership
 - [[Comparison]]
 - [[Example-nearestniceweather]]
 - [[Code-Health-Dashboard]]

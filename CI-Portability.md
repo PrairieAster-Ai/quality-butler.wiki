@@ -6,12 +6,12 @@ abstraction boundary is for porting to another forge, and provides a **community
 example**.
 
 > **Audience: developers / DevOps.** This is a porting reference for teams not on GitHub Actions.
-> If you *are* on GitHub (the supported path), you don't need this page — see [[Installation]].
+> If you *are* on GitHub (the supported path), you don't need this page: see [[Installation]].
 
 ## What's GitHub-specific
 
-The butler's *logic* — detect the mode, run the review and metric skills on a diff, auto-fix the
-safe things on a branch, suggest the rest — is forge-agnostic. What's GitHub-specific is the thin
+The butler's *logic*: detect the mode, run the review and metric skills on a diff, auto-fix the
+safe things on a branch, suggest the rest: is forge-agnostic. What's GitHub-specific is the thin
 layer where it **reads the trigger** and **emits results**:
 
 | Concern | GitHub implementation | Where it lives |
@@ -43,21 +43,21 @@ leave the analysis untouched:
 3. **State + auth.** Point the durable `butler-state` branch push at a token the forge accepts, and
    provide `CLAUDE_CODE_OAUTH_TOKEN` as a CI variable.
 
-The metric, review, security, and doc skills don't change — they operate on a git diff and the
+The metric, review, security, and doc skills don't change: they operate on a git diff and the
 working tree, which every forge provides identically.
 
 ## GitLab CI example (community-grade)
 
 A working port lives at
 [`agents/quality-butler.gitlab-ci.yml`](https://github.com/PrairieAster-Ai/quality-butler/blob/main/agents/quality-butler.gitlab-ci.yml). It is a
-**community-grade example — less battle-tested than the GitHub workflow.** Verify it on your project
+**community-grade example: less battle-tested than the GitHub workflow.** Verify it on your project
 before relying on it.
 
 It mirrors the GitHub workflow: it clones this repo at a pinned `SKILLS_REF` SHA, installs the six
 skills into `.claude/skills/` and the agent into `.claude/agents/`, then runs the agent headless via
-the Claude Code CLI. It uses GitLab's predefined variables — `CI_MERGE_REQUEST_IID`,
+the Claude Code CLI. It uses GitLab's predefined variables: `CI_MERGE_REQUEST_IID`,
 `CI_MERGE_REQUEST_TARGET_BRANCH_NAME`, `CI_PROJECT_DIR`, `CI_PROJECT_ID`, `CI_COMMIT_SHA`,
-`CI_API_V4_URL` — and reads `CLAUDE_CODE_OAUTH_TOKEN` from a masked CI variable.
+`CI_API_V4_URL`, and reads `CLAUDE_CODE_OAUTH_TOKEN` from a masked CI variable.
 
 The shape of the per-MR job:
 
@@ -97,13 +97,13 @@ The sweep-state mechanics are otherwise identical: the same `butler-state` branc
 ### Caveats for the GitLab port
 
 - **Less tested.** The GitHub workflow is the supported path; the GitLab file is a reference.
-- **Token scope.** The default `CI_JOB_TOKEN` is often too narrow to post notes and open issues —
+- **Token scope.** The default `CI_JOB_TOKEN` is often too narrow to post notes and open issues:
   provision a Project or Group access token (`GITLAB_BUTLER_TOKEN` in the example).
 - **No OIDC-equivalent needed.** The GitLab CLI auth is the OAuth token alone; there's no
   `id-token: write` analogue to configure.
-- **Fork MRs.** As on GitHub, keep secrets away from untrusted fork pipelines — GitLab's protected
+- **Fork MRs.** As on GitHub, keep secrets away from untrusted fork pipelines: GitLab's protected
   variables and protected-branch settings are the equivalent guardrail to *not* using
   `pull_request_target`.
 
-For the security rationale behind pinning `SKILLS_REF` and subscription-token auth — which applies
-identically on any forge — see [technical.md](Technical#supply-chain--security).
+For the security rationale behind pinning `SKILLS_REF` and subscription-token auth, which applies
+identically on any forge: see [technical.md](Technical#supply-chain--security).

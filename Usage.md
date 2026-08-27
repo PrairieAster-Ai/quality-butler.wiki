@@ -1,9 +1,9 @@
 # Usage guide: the three use cases
 
-The butler does one job — keep quality visible and maintained — but you adopt it at three
+The butler does one job, keep quality visible and maintained, but you adopt it at three
 different points in a project's life. Each use case below is a **prompt you copy and paste into
 Claude Code** running in your repository; Claude Code drives the butler (and your CI) to do the
-rest. They're not mutually exclusive — most teams start with #1, then leave #2 and #3 running
+rest. They're not mutually exclusive: most teams start with #1, then leave #2 and #3 running
 permanently.
 
 All three assume you've done the one-time [Installation](Installation) (the workflow is committed
@@ -12,10 +12,10 @@ and the `CLAUDE_CODE_OAUTH_TOKEN` secret is set). For what each capability does,
 
 ---
 
-## Use case 1 — Onboard an existing codebase: find and pay down technical debt
+## Use case 1: Onboard an existing codebase and pay down technical debt
 
 **Goal:** take a repo from "we're not sure how bad it is" to a graded baseline, an automatic first
-cleanup, and living documentation — in days, not a quarter. Paste into Claude Code:
+cleanup, and living documentation: in days, not a quarter. Paste into Claude Code:
 
 ```text
 Run the quality-butler onboarding pass on this repository. Do all of this now:
@@ -25,7 +25,7 @@ Run the quality-butler onboarding pass on this repository. Do all of this now:
    (typescript, dependency-cruiser, madge), and take a baseline CodeHealth reading.
 2. Review the repo for correctness, security, and documentation gaps.
 3. Auto-fix ONLY safe, behavior-preserving issues (dead code, formatting, lint, doc comments) on a
-   butler/auto-fix-<date> branch and open a PR — never push to my default branch, and keep the
+   butler/auto-fix-<date> branch and open a PR, never push to my default branch, and keep the
    non-comment diff empty with my build staying green.
 4. File the non-trivial findings (logic / security) as GitHub issues, each with file:line, why it
    matters, and a proposed fix.
@@ -44,11 +44,11 @@ summarize the grade, hotspots, the auto-fix PR, and the issues it filed.
 ```
 
 **What you get:** a defensible starting grade, a cleanup already underway, a ranked debt-paydown
-list, and living docs — without a dedicated "quality sprint."
+list, and living docs, without a dedicated "quality sprint."
 
 ---
 
-## Use case 2 — Wire it into CI/CD: define and maintain a quality standard
+## Use case 2: Wire it into CI/CD to define and maintain a quality standard
 
 **Goal:** make your quality bar continuous and enforced, so new work meets the standard *as it's
 written* and the bar only tightens. Paste into Claude Code:
@@ -66,22 +66,22 @@ Set up quality-butler as an enforced CI quality standard on this repo:
    `node .claude/skills/code-health/scripts/check-circular-deps.mjs` (0 cycles) and
    `node .claude/skills/code-health/scripts/check-doc-coverage.mjs` (doc-coverage floor); add a
    cognitive-complexity lint gate (sonarjs/cognitive-complexity ["error", 15]) and a coverage floor.
-4. Set each threshold just below today's value so it ratchets — quality can only improve.
+4. Set each threshold just below today's value so it ratchets: quality can only improve.
 5. Add the quality-butler/gate check to my default branch's protection rules.
 
 Show me the workflow diff and the branch-protection change before applying, and DON'T switch the
 trigger to pull_request_target (it would expose my token to untrusted fork code).
 ```
 
-**What you get:** a quality standard enforced on every change, not aspirational — with the bar
+**What you get:** a quality standard enforced on every change, not aspirational; with the bar
 visibly ratcheting upward. (On a public repo, GitHub withholds secrets from outside-fork PRs, so
-the butler's review won't run there — that's expected and safe.)
+the butler's review won't run there: that's expected and safe.)
 
 ---
 
-## Use case 3 — Keep it running: long-term monitoring and up-to-date docs
+## Use case 3: Keep it running for long-term monitoring and up-to-date docs
 
-**Goal:** standing maintenance — catch decay early, keep the trend honest, and keep docs and
+**Goal:** standing maintenance; catch decay early, keep the trend honest, and keep docs and
 onboarding current, with no recurring human effort. Paste into Claude Code:
 
 ```text
@@ -93,7 +93,7 @@ Set up quality-butler for long-term maintenance on this repo, and explain what w
 2. Confirm the doc-publish flow is configured so each sweep refreshes the API docs, the dashboard,
    and re-stamps the onboarding pages.
 3. Confirm the butler-state branch will hold the durable trend + the last-sweep marker (restored
-   before each run, persisted after) so the trend survives ephemeral runners — and tell me not to
+   before each run, persisted after) so the trend survives ephemeral runners, and tell me not to
    delete that branch.
 4. Show me how dismissals work: closing a butler issue as not-planned or labeling it
    `butler:wontfix` teaches it not to re-raise that finding.
@@ -107,7 +107,7 @@ CodeHealth delta vs the previous reading, the auto-fix PR (if any), the issues i
 docs it refreshed. Then list the open butler findings I should triage.
 ```
 
-**What you get:** quality as a background condition instead of a periodic fire drill — regressions
+**What you get:** quality as a background condition instead of a periodic fire drill; regressions
 caught the week they appear, docs that never drift, and onboarding that stays true to the code.
 
 ---
@@ -121,5 +121,5 @@ caught the week they appear, docs that never drift, and onboarding that stays tr
 | 3 · Maintenance | `schedule` (weekly) | sweep since last sweep → trend delta + issues + auto-fix PR + doc refresh |
 
 All three are configured in the single workflow file; enabling one doesn't disable another. If a
-prompt above doesn't do exactly what your project needs, just tell Claude Code what to change — it
+prompt above doesn't do exactly what your project needs, just tell Claude Code what to change: it
 has the workflow and the wiki in front of it.
