@@ -2,6 +2,12 @@
 
 *🤖 Driven by copy-paste [Claude Code](https://github.com/PrairieAster-Ai/quality-butler) prompts.*
 
+### For business & leadership
+
+- [[How-It-Earns-Its-Keep]]: **start here**
+- [[Audience-Personas]]: who the numbers are for
+- [[Portfolio]]: one score, every repo
+
 ### Getting started
 
 - [[Installation]]: prompts
@@ -12,7 +18,6 @@
 - [[Features]]
 - [[Demos]]
 - [[Metrics]]
-- [[Audience-Personas]]
 - [[Generated-Documentation]]
 - [[Technical]]
 - [[Language-Support]]
@@ -20,9 +25,7 @@
 
 ### Understanding
 
-- [[How-It-Earns-Its-Keep]]: for leadership
 - [[Comparison]]
 - [[Example-nearestniceweather]]
 - [[Code-Health-Dashboard]]
-- [[Portfolio]]
 - [[Blog-Good-software-metrics]]

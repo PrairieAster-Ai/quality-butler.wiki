@@ -18,6 +18,21 @@ a pull request, escalates anything that needs judgement to a person with the evi
 and republishes the dashboards and documentation so they never go stale. Nobody has to remember
 to run it, and it never pushes to your main branch.
 
+## Which of these is your situation?
+
+Six reasons teams turn this on. Find yours, then read the linked detail.
+
+| If you are saying this | What the butler gives you |
+|---|---|
+| *"We ship much faster with AI now, and I cannot tell whether quality is holding."* | The measures that still discriminate once speed gets cheap: whether the tests verify anything, whether the same rule is now defined in two drifting places, and whether large changes landed with no matching verification. See [what got harder](#2-it-catches-the-specific-way-ai-assisted-teams-break-things). |
+| *"I need to justify a clean-up sprint to my boss and I have no evidence."* | A single 0-100 score with a direction of travel, the specific files costing the most, and a named fix with its payoff. Defensible because every threshold cites a published source. |
+| *"We inherited a codebase and nobody knows what shape it is in."* | A first reading in one run, with an explicit NOT MEASURED on anything it could not assess rather than a flattering guess. |
+| *"A customer or auditor asked how we assure code quality."* | Control evidence that regenerates itself: a dated score history, which checks are enforced versus merely measured, and a documented method rather than a vendor black box. |
+| *"Our checks are all green but problems keep reaching production."* | Gate liveness, which finds the checks that have gone quiet: scripts no workflow runs, and steps that have executed many times and never once failed. |
+| *"Onboarding a new engineer takes too long."* | Documentation that is generated from the code and republished on every change, so it cannot drift into being wrong. |
+
+Every one of these is answered by the same weekly run. You do not choose a mode.
+
 ## What you are actually buying
 
 ### 1. It finds the work that is about to get expensive
@@ -75,7 +90,7 @@ three answers, and all of them are verifiable without taking anyone's word for i
 
 **It refuses to guess.** Described above. A gap reads as a gap.
 
-**Its own checks are tested by deliberately breaking them.** The butler ships 13 negative
+**Its own checks are tested by deliberately breaking them.** The butler ships 21 negative
 controls: tests that plant a known problem and confirm the relevant check actually goes red.
 Every negative is paired with a positive, so the suite cannot pass by having everything broken at
 once. This exists because several checks in this very project were once silently inert. They
@@ -133,7 +148,7 @@ Paste this into a deck as is.
 | **What is it?** | An autonomous reviewer that grades code health, fixes the safe problems itself, and escalates the rest with evidence. Runs on every change and weekly. |
 | **Why now?** | AI assistance made shipping fast and made the old speed metrics meaningless. This measures what got harder: whether the tests verify anything, and whether the same rule is now defined in two drifting places. |
 | **What does it prevent?** | Expensive rework concentrated in a few hot files, defects that surface months later, documentation nobody trusts, and quality gates that silently stopped working. |
-| **How do we know it is honest?** | It reports NOT MEASURED instead of guessing, withholds a grade on an incomplete reading, tests its own checks by breaking them on purpose (13 negative controls), and cites published thresholds rather than inventing benchmarks. |
+| **How do we know it is honest?** | It reports NOT MEASURED instead of guessing, withholds a grade on an incomplete reading, tests its own checks by breaking them on purpose (21 negative controls), and cites published thresholds rather than inventing benchmarks. |
 | **What does it cost?** | No licence. Open source, runs in existing CI, plus model API usage per run. |
 | **What is the ask?** | Let it run in report-only mode for a sprint, then decide whether to turn on the merge gate. |
 

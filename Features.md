@@ -11,8 +11,8 @@ Code** (each grey block below has a copy button); you never need to run commands
 > **▶ Every capability below is running on a real repository.** Jump to **[[Demos]]** for the
 > full index of live artifacts, or follow the **See it live** link under each section.
 
-quality-butler is one agent that runs **six specialist skills**, the way a good engineering
-manager runs a team of experts:
+quality-butler is one agent that runs **six specialist skills** of its own, plus Claude Code's
+built-in `code-review`, the way a good engineering manager runs a team of experts:
 
 | Skill | What it does for you | In business terms |
 |---|---|---|
@@ -21,7 +21,7 @@ manager runs a team of experts:
 | **security-audit** | Scans changes for security holes | Reduces breach and compliance risk |
 | **code-quality** | Plans and does the cleanup work | Turns "we should fix this" into scheduled, sized work |
 | **code-readability** | Writes and maintains the documentation | New hires ramp faster; knowledge isn't trapped in one head |
-| **github / wiki-publish** | Publishes the dashboards and docs | The numbers and guides are always current and shareable |
+| **github-wiki / wiki-publish** | Publishes the dashboards and docs | The numbers and guides are always current and shareable |
 
 ---
 
@@ -178,7 +178,8 @@ installed, a trend chart drawn from a history nobody had written.
 
 - **Negative controls** (`selftest.mjs`) plant known-bad input and assert each gate fires: an
   unmeasured dimension, a partial reading, a history row narrower than its header, a copy of the
-  skill the repo did not pin. There are 13, and each negative is paired with a positive so the
+  skill the repo did not pin. There are 21 across two suites, and each negative is paired with a
+positive so the
   suite cannot pass by having everything break. CI runs them on every push.
 - **Gate liveness** asks the same question about *your* checks. It is deliberately a question and
   not a verdict: plenty of gates never fail because the code is good. It tells you which checks you

@@ -4,6 +4,16 @@
 auto-fixes the safe mechanical issues via PR, escalates the non-trivial ones for review, and keeps
 living docs current: on every pull request and weekly.
 
+> ### 💼 Not here to install anything?
+>
+> If you are deciding whether this is worth doing, rather than wiring it up, read
+> **[[How-It-Earns-Its-Keep]]** instead. It covers what the agent does, what it prevents, what it
+> costs, and how you know the numbers are honest, with no engineering background assumed. It ends
+> with a one-slide summary you can paste straight into a deck.
+>
+> Also useful: [[Audience-Personas]] (who these dashboards are written for) and [[Portfolio]]
+> (the same score rolled up across every repository).
+
 ## 🤖 Driven by prompts
 
 quality-butler *is* a Claude Code agent, so you don't set it up or operate it by hand: you
@@ -37,6 +47,15 @@ command installs the agent + skills locally (managed, versioned updates):
 The plugin is for running the butler and its skills by hand; the workflow above is the autonomous
 "every PR + weekly" engine. See [[Installation]] for both.
 
+## For business and leadership
+
+- [[How-It-Earns-Its-Keep]]: **start here if you approve budgets.** What it does, what it
+  prevents, what it costs, how you know the numbers are honest, and the business situations it is
+  bought for. No engineering background assumed.
+- [[Audience-Personas]]: who the dashboards are written for (the manager who presents them and the
+  non-technical leader who decides) and how every metric is encoded for them.
+- [[Portfolio]]: CodeHealth across four repositories, the aggregate rollup, live.
+
 ## Getting started
 
 - [[Installation]]: **copy-paste prompts** to install, authenticate, verify, and turn on the gate.
@@ -50,8 +69,6 @@ The plugin is for running the butler and its skills by hand; the workflow above 
 - [[Demos]]: every capability with a link to a **live artifact** it produced on a real repo
   (the quality gate, the prompt-injection refusal, the dashboards, the portfolio rollup).
 - [[Metrics]]: what good software metrics are and how the CodeHealth roll-up is computed.
-- [[Audience-Personas]]: who the dashboards are *for* (the PM who presents them and the
-  non-technical exec who decides) and how every metric is encoded for them.
 - [[Generated-Documentation]]: the living docs, dashboards, and onboarding pages the butler
   generates for your project and keeps current.
 - [[Technical]]: architecture, the autonomy contract, run modes, and the supply-chain model.
@@ -60,13 +77,9 @@ The plugin is for running the butler and its skills by hand; the workflow above 
 
 ## Understanding
 
-- [[How-It-Earns-Its-Keep]]: **start here if you approve budgets.** What it does, what it
-  prevents, what it costs, and how you know the numbers are honest. No engineering background
-  assumed.
 - [[Comparison]]: an honest positioning against the tools it overlaps.
 - [[Example-nearestniceweather]]: the butler running unattended on a real project.
 - [[Code-Health-Dashboard]]: the tool measured on its own repo (dogfooding).
-- [[Portfolio]]: CodeHealth across four PrairieAster repos (the aggregate rollup, live).
 - [[Blog-Good-software-metrics]]: putting an AI agent on the job of keeping metrics alive.
 
 The agent and skill source lives in the repository at

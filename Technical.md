@@ -20,8 +20,9 @@ which is the canonical definition the workflow loads at runtime.
 
 ## The composed skills
 
-The butler orchestrates six skills. `code-review` is built into Claude Code; the other five plus
-the shared `wiki-publish` substrate are bundled in this repo and installed at runtime. This is a
+**Six skills ship in this repo** and are installed at runtime: `code-health`, `code-quality`,
+`code-readability`, `github-wiki`, `security-audit` and `wiki-publish`. The butler also drives
+Claude Code's built-in `code-review`, which is not bundled here. This is a
 **one-dashboard, several-producers** model, each skill owns one dimension:
 
 | Skill | Owns | Feeds the roll-up |
@@ -32,6 +33,7 @@ the shared `wiki-publish` substrate are bundled in this repo and installed at ru
 | **code-readability** | TSDoc-native comments + generated, cross-linked API docs | Documentation |
 | **code-quality** | Lint · type-check · coverage · sprint planning | test/coverage trend |
 | **github-wiki** | Wiki + Projects plumbing (auth quirks handled) | where docs are published |
+| **wiki-publish** | Shared marker-stamping and wiki clone/commit/push substrate | how docs are published |
 
 `code-health` is the metrics engine behind the Monitor step. See
 [[Metrics]] for how the roll-up is computed, and [[Features]] for what each skill does and every
@@ -174,7 +176,8 @@ a copy of the skill the repo did not pin. Two properties keep it honest:
 - **Every negative is paired with a positive,** so the suite cannot pass by having everything
   break at once.
 - **The controls are mutation-tested:** break the guard, watch the check go red. This was done
-  for each of the original nine when the suite was written.
+  for each of the original nine when the suite was written; later controls were each verified
+  against the real defect that prompted them.
 
 Two of the controls were earned rather than designed. Matching a script's command on its first
 token counted `echo nope` as an invocation, because workflow files contain the word `echo`. That
